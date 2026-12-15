@@ -36,7 +36,13 @@ export default function Opening() {
     window.setTimeout(() => {
       document.documentElement.removeAttribute('data-opening')
       setPhase('off')
-      document.getElementById('main-content')?.focus({ preventScroll: true })
+      // The inert effect below only lifts <main> after React re-renders, which is after this
+      // callback; an inert element refuses focus, so lift it here before moving focus in.
+      const main = document.getElementById('main-content')
+      if (main) {
+        main.inert = false
+        main.focus({ preventScroll: true })
+      }
     }, fast ? 280 : 900)
   }, [])
 
