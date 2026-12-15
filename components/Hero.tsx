@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { profile } from '@/data/profile'
 import { papers } from '@/data/papers'
 import { awards } from '@/data/awards'
+import { isLead, isPeerReviewed } from '@/lib/papers'
 import type { HomeSection } from '@/lib/sections'
 import LocalClock from '@/components/LocalClock'
 
@@ -12,8 +13,9 @@ interface HeroProps {
 
 /** "8 papers, 6 lead, award" — the evidence a reviewer looks for first, counted from the data. */
 function evidence() {
-  const published = papers.filter((p) => (p.status ?? 'published') === 'published')
-  const lead = published.filter((p) => p.role === 'first' || p.role === 'co-first').length
+  // Accepted papers have passed peer review, so they count; preprints and submissions do not.
+  const published = papers.filter(isPeerReviewed)
+  const lead = published.filter(isLead).length
   const award = awards[0]
   return {
     published: published.length,

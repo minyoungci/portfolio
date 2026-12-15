@@ -1,5 +1,5 @@
 import type { Award, Paper } from '@/types'
-import { byYearThenLead, isLead } from '@/lib/papers'
+import { byYearThenLead, isLead, isPeerReviewed } from '@/lib/papers'
 import SectionHeading from '@/components/SectionHeading'
 import PaperRow from '@/components/PaperRow'
 
@@ -17,20 +17,23 @@ export default function PublicationsSection({ no, papers, awards }: Props) {
   if (papers.length === 0 && awards.length === 0) return null
 
   const published = papers.filter((p) => (p.status ?? 'published') === 'published').sort(byYearThenLead)
+  const inPress = papers.filter((p) => p.status === 'in-press').sort(byYearThenLead)
   const preprints = papers.filter((p) => p.status === 'preprint').sort(byYearThenLead)
   const underReview = papers.filter((p) => p.status === 'under-review').sort(byYearThenLead)
-  // 게재분 안에서만 센다. 심사 중 원고까지 합치면 "제1저자 N편"이 게재 실적처럼 읽힌다.
-  const lead = published.filter(isLead).length
+  // 동료평가를 통과한 논문(게재 + 게재 확정)만 센다. 심사 중 원고까지 합치면 실적이 부풀려 읽힌다.
+  const lead = papers.filter(isPeerReviewed).filter(isLead).length
 
   const counts = [
-    published.length > 0 &&
-      (lead > 0 ? `게재 ${published.length}편 (제1·공동제1저자 ${lead}편)` : `게재 ${published.length}편`),
+    published.length > 0 && `게재 ${published.length}편`,
+    inPress.length > 0 && `게재 확정 ${inPress.length}편`,
+    lead > 0 && `제1·공동제1저자 ${lead}편`,
     underReview.length > 0 && `심사 중 ${underReview.length}편`,
     preprints.length > 0 && `프리프린트 ${preprints.length}편`,
     awards.length > 0 && `수상 ${awards.length}건`,
   ].filter((v): v is string => Boolean(v))
 
   const groups = [
+    { label: 'In press', items: inPress },
     { label: 'Published', items: published },
     { label: 'Under review', items: underReview },
     { label: 'Preprints', items: preprints },

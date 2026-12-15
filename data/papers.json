@@ -1,5 +1,19 @@
 [
   {
+    "id": 10,
+    "slug": "dementia-burden-air-pollution-risks",
+    "title": "Geographic and temporal patterns of GBD-estimated dementia burden attributable to air pollution and other risks",
+    "titleKo": "GBD로 추정한 대기오염 및 기타 위험요인 기인 치매 부담의 지리적·시간적 양상",
+    "authors": "Minyoung Kim, Jaejun Dong, Wonseok Shin, Youngoh Bae, Seung Won Lee",
+    "journal": "Environmental Health and Preventive Medicine",
+    "year": 2026,
+    "status": "in-press",
+    "role": "first",
+    "note": "단독 제1저자 · 2026년 11월 게재 확정",
+    "abstract": "GBD 2023 자료로 204개국 40세 이상 성인의 알츠하이머병 및 기타 치매(ADOD) 부담을 다섯 가지 위험요인별로 비교했다. 2023년 대기오염은 165개국(40세 이상 세계 인구의 89.4%)에서 가장 큰 기여 위험요인이었고, 26개국에서는 선두가 대기오염에서 고혈당(high FPG)으로 바뀌었다. 전체 치매 DALY 대비 가정 내 고체연료 대기오염의 기여 비율은 1990년 13.8%에서 2023년 5.5%로 줄고 실외 미세먼지는 20.7%에서 23.8%로 늘어, 대기오염의 구성이 가정에서 실외로 옮겨 갔다.",
+    "links": {}
+  },
+  {
     "id": 1,
     "slug": "stroke-burden-east-asia-europe-north-america",
     "title": "Stroke Burden and Risk Factor Disparities across East Asia, Western Europe, and North America, 1990–2023, with Forecasts to 2050",

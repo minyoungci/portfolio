@@ -100,7 +100,7 @@
 ### 2-6. Publications & Awards · Research 추가 (`papers.json`, `awards.json`, `research.json`)
 
 - Papers: admin → Papers → `+ New`. `authors`는 한 줄 문자열(예: `Kim M., Lee S.`), `journal`, `year`(숫자), `abstract`(선택), 링크 arXiv/PDF/DOI(선택). 목록에는 제목·국문 병기·`authors — journal, note`가 보이고(본인 이름은 `profile.name`과 정확히 같을 때 굵게), 누르면 `/papers/[slug]`로 간다.
-- 논문의 선택 필드는 JSON으로만 넣는다(admin 폼에 없다): `titleKo`(국문 병기), `status`(`published` 기본 · `preprint` · `under-review`), `role`(`first` · `co-first` · `contributing` → 배지 First author / Co-first author / Co-author, 앞 둘만 강조. 동등기여 제1저자는 저자 순서가 1번이어도 `co-first`), `note`(권·호·쪽 또는 투고일). `under-review`는 **Under review** 묶음으로 따로 내려가고, 머리말 카운트의 "제1·공동제1저자"는 **게재분만** 센다.
+- 논문의 선택 필드는 JSON으로만 넣는다(admin 폼에 없다): `titleKo`(국문 병기), `status`(`published` 기본 · `in-press` 게재 확정·온라인 전 · `preprint` · `under-review`), `role`(`first` · `co-first` · `contributing` → 배지 First author / Co-first author / Co-author, 앞 둘만 강조. 동등기여 제1저자는 저자 순서가 1번이어도 `co-first`), `note`(권·호·쪽 또는 투고일). 묶음은 In press → Published → Under review → Preprints 순이다. 히어로의 "동료평가 논문"과 머리말의 "제1·공동제1저자"는 **동료평가를 통과한 논문(published + in-press)만** 센다(`lib/papers.ts`의 `isPeerReviewed`). in-press 논문은 DOI가 아직 열리지 않으므로(doi.org 404) 온라인 게재 후 `links.doi`를 넣고 `status`를 `published`로 바꾼다.
 - 논문 첫 면 캡처는 쓰지 않는다(2026-12-15 삭제). 출판사 지면에는 공저자 이메일·전화번호가 찍혀 있다. 근거는 DOI 링크로 둔다.
 - 논문마다 `slug`가 필요하다(`/papers/[slug]`). admin으로 추가하면 제목에서 영문 소문자·숫자·하이픈만 남겨 만들고, 한글만 있는 제목이면 `paper-<id>`로 대체된다. 한 번 정해진 slug는 이후 저장에서도 유지된다.
 - Awards: `data/awards.json`을 직접 편집한다(admin 탭 없음). `title`(과제명) `titleEn` `event`(대회) `organizer` `year` `prize`(상격) `team` `role` `description` `metrics[]`(`label`·`value`·`note` — 2열 격자 숫자 카드). Awards가 섹션 맨 위에 온다.

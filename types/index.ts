@@ -33,7 +33,8 @@ export interface Project {
 }
 
 /** 게재 상태. 'published'가 기본이고, 나머지는 목록에서 따로 묶인다. */
-export type PaperStatus = 'published' | 'preprint' | 'under-review';
+/** in-press = 심사를 통과해 게재가 확정됐지만 아직 온라인에 나오지 않은 논문. 동료평가 실적으로 센다. */
+export type PaperStatus = 'published' | 'in-press' | 'preprint' | 'under-review';
 /** 저자 기여. 화면에는 한국어 배지로 나온다(components/PublicationsSection.tsx). */
 export type AuthorRole = 'first' | 'co-first' | 'contributing';
 
