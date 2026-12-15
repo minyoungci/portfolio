@@ -28,6 +28,8 @@ export interface Project {
   links: ProjectLinks;
   featured: boolean;   // 현재 화면에 쓰이지 않는다(admin 저장 시 보존)
   lab?: boolean;       // true면 홈 Projects가 아니라 /lab(개인 도구·실험)에 나온다
+  relatedPapers?: string[]; // 이 연구에서 나온 논문의 papers.json slug. 상세에 Publications로, 논문 상세에 Project로 나온다
+  relatedPosts?: string[];  // 관련 글의 posts.json slug. 상세에 Writing으로, 글 상세에 Part of로 나온다
 }
 
 /** 게재 상태. 'published'가 기본이고, 나머지는 목록에서 따로 묶인다. */

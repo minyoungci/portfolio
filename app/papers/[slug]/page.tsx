@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { papers } from '@/data/papers'
 import type { Paper } from '@/types'
 import { ROLE_LABEL, STATUS_LABEL, VENUE_LABEL } from '@/lib/papers'
+import { projectOfPaper } from '@/lib/related'
 import PageTransition from '@/components/PageTransition'
 import Authors from '@/components/Authors'
 
@@ -37,6 +38,7 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
   const next = papers[index + 1]
   const status = paper.status ?? 'published'
   const lead = paper.role === 'first' || paper.role === 'co-first'
+  const project = projectOfPaper(paper.slug)
 
   return (
     <PageTransition>
@@ -88,6 +90,14 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
             <div className="flex gap-4 py-3.5 text-[13px]">
               <dt className="w-24 shrink-0 text-muted-foreground">Authors</dt>
               <dd className="min-w-0 flex-1 leading-6"><Authors authors={paper.authors} /></dd>
+            </div>
+          )}
+          {project && (
+            <div className="flex gap-4 py-3.5 text-[13px]">
+              <dt className="w-24 shrink-0 text-muted-foreground">Project</dt>
+              <dd className="min-w-0 flex-1">
+                <Link href={`/projects/${project.slug}`} className="detail-inline-link">{project.title} →</Link>
+              </dd>
             </div>
           )}
         </dl>

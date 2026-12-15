@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Project } from '@/types'
 import { isOptimizableImage, isVideoSrc } from '@/lib/site'
+import { papersOf, postsOf } from '@/lib/related'
 import SectionHeading from '@/components/SectionHeading'
 
 interface Props {
@@ -36,6 +37,7 @@ export default function ProjectsSection({
                   <span>{String(i + 1).padStart(2, '0')}</span>
                   <span>{project.year}</span>
                   <span>{project.category.slice(0, 2).join(' / ')}</span>
+                  <Evidence project={project} />
                 </p>
                 <h3 className="work-title">{project.title}<span className="work-arrow" aria-hidden="true">↗</span></h3>
                 {project.subtitle && <p className="work-sub">{project.subtitle}</p>}
@@ -45,6 +47,19 @@ export default function ProjectsSection({
         ))}
       </ul>
     </section>
+  )
+}
+
+/** "4 papers" / "2 posts": how much published work stands behind the project (lib/related.ts). */
+function Evidence({ project }: { project: Project }) {
+  const papers = papersOf(project).length
+  const posts = postsOf(project).length
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+  return (
+    <>
+      {papers > 0 && <span className="work-evidence">{count(papers, 'paper')}</span>}
+      {posts > 0 && <span className="work-evidence">{count(posts, 'post')}</span>}
+    </>
   )
 }
 

@@ -4,8 +4,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { projects } from '@/data/projects'
 import { homeProjects, labProjects } from '@/lib/sections'
+import { papersOf, postsOf } from '@/lib/related'
 import PageTransition from '@/components/PageTransition'
 import ProjectVideo from '@/components/ProjectVideo'
+import PaperRow from '@/components/PaperRow'
 import { hasHangul } from '@/lib/site'
 
 interface Props {
@@ -36,6 +38,8 @@ export default async function ProjectPage({ params }: Props) {
   const prev = group[currentIndex - 1] ?? null
   const next = group[currentIndex + 1] ?? null
   const back = project.lab ? { href: '/lab', label: 'Lab' } : { href: '/#projects', label: 'Projects' }
+  const relatedPapers = papersOf(project)
+  const relatedPosts = postsOf(project)
 
   const links = [
     { label: 'GitHub', href: project.links.github },
@@ -121,6 +125,43 @@ export default async function ProjectPage({ params }: Props) {
 
         {project.description && (
           <div className="detail-body mt-10 whitespace-pre-wrap">{project.description}</div>
+        )}
+
+        {/* The evidence behind the project: papers and posts listed in projects.json (lib/related.ts). */}
+        {relatedPapers.length > 0 && (
+          <section className="mt-14" aria-labelledby="project-papers">
+            <h2 id="project-papers" className="detail-label">
+              Publications <span>{String(relatedPapers.length).padStart(2, '0')}</span>
+            </h2>
+            <ol className="pub-list is-compact">
+              {relatedPapers.map((paper) => (
+                <li key={paper.slug}>
+                  <PaperRow paper={paper} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <section className="mt-14" aria-labelledby="project-posts">
+            <h2 id="project-posts" className="detail-label">
+              Writing <span>{String(relatedPosts.length).padStart(2, '0')}</span>
+            </h2>
+            <ul className="pub-list is-compact">
+              {relatedPosts.map((post) => (
+                <li key={post.slug}>
+                  <Link href={`/posts/${post.slug}`} className="pub-row">
+                    <span className="pub-year">{post.date}</span>
+                    <span className="pub-main">
+                      <span className="pub-title">{post.title}</span>
+                      {post.summary && <span className="pub-venue">{post.summary}</span>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* 화면 캡처 갤러리. 로컬 경로라 next/image가 최적화한다. */}

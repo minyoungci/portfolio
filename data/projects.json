@@ -69,7 +69,13 @@
     "thumbnail": "",
     "images": [],
     "links": {},
-    "featured": true
+    "featured": true,
+    "relatedPapers": [
+      "stroke-burden-east-asia-europe-north-america",
+      "traumatic-brain-injury-americas",
+      "spinal-cord-injury-worldwide-2050",
+      "vertebral-fractures-global-burden"
+    ]
   },
   {
     "id": 3,
@@ -86,7 +92,11 @@
     "thumbnail": "",
     "images": [],
     "links": {},
-    "featured": true
+    "featured": true,
+    "relatedPosts": [
+      "alzheimer-mri-roi-mask-visual-guide",
+      "t1w-mri-preprocessing-pipeline-guide"
+    ]
   },
   {
     "id": 4,

@@ -76,7 +76,8 @@
 3. 썸네일: admin의 `파일 선택`으로 올린다. 이미지는 `public/uploads/`(경로 `/uploads/...`), 영상(mp4/webm/mov)은 R2로 올라가 URL이 들어간다. 직접 URL을 넣을 때 외부 이미지는 `next.config.ts`의 `images.remotePatterns`에 있는 호스트(unsplash, picsum, `*.r2.dev`)만 된다. 그 밖의 호스트는 페이지가 죽는다.
 4. 썸네일은 홈 카드와 상세 상단 모두 16:10으로 잘린다. 가로형을 쓰고 핵심을 가운데 둔다. 썸네일이 없으면 번호·분류·제목이 적힌 인덱스 카드가 대신 나온다.
 5. `description`은 마크다운이 아니라 **줄바꿈이 유지되는 일반 텍스트**. `category[0]`이 카드의 대표 분류이고 상세에서는 전체가 쉼표로 이어진다. `subtitle`은 카드 캡션과 상세 페이지 meta description에 쓰이니 한 문장으로. `featured`는 아직 화면에 쓰이지 않는다.
-6. `images[]`는 상세 페이지 맨 아래 **Screens 갤러리**로 나온다. 원소는 `{ "src": "/images/projects/<슬러그>/x.png", "caption": "..." }` 꼴이고 `caption`은 선택이다(이미지 아래 12px 회색 글씨). 파일은 `public/images/projects/<슬러그>/`에 넣는다 — admin 업로드(`public/uploads/`)와 달리 손으로 커밋하는 자리다. 본문 폭(672px)에 꽉 차게 나오니 가로형을 쓰고, `next/image`가 알아서 줄여 서빙한다(1280px PNG 800KB → 약 70KB).
+6. **연구의 근거 연결**: `relatedPapers`(papers.json의 slug 배열)와 `relatedPosts`(posts.json의 slug 배열)를 JSON으로 넣는다(admin 폼에는 없지만 저장할 때 보존된다). 프로젝트 상세에 **Publications**·**Writing** 목록으로, 홈 카드에 `4 papers`·`2 posts`로, 논문 상세에는 `Project` 행, 글 상세에는 `Part of` 줄로 거꾸로도 이어진다. 연결의 정본은 프로젝트 쪽 하나다(논문·글에는 아무것도 넣지 않는다). slug 오타는 화면에서 조용히 빠지고 dev·빌드 로그에 `[related]` 경고로만 남는다. 지금 연결: GBD Epidemiology ← GBD 자료를 쓴 논문 4편, Brain MRI Foundation Model ← MRI 글 2편.
+7. `images[]`는 상세 페이지 맨 아래 **Screens 갤러리**로 나온다. 원소는 `{ "src": "/images/projects/<슬러그>/x.png", "caption": "..." }` 꼴이고 `caption`은 선택이다(이미지 아래 12px 회색 글씨). 파일은 `public/images/projects/<슬러그>/`에 넣는다 — admin 업로드(`public/uploads/`)와 달리 손으로 커밋하는 자리다. 본문 폭(672px)에 꽉 차게 나오니 가로형을 쓰고, `next/image`가 알아서 줄여 서빙한다(1280px PNG 800KB → 약 70KB).
 
 ### 2-4. 글(Post) 추가 (`posts.json` + `content/posts/*.md`)
 
@@ -144,7 +145,7 @@ app/
   lab/page.tsx           연구 밖의 작업: lab 프로젝트(Tools) + Piece. 푸터 링크로만 들어온다
   projects/[slug]/       프로젝트 상세. 썸네일은 이미지/영상 분기
   posts/[slug]/          아티클. 본문은 fs로 content/posts/*.md 읽음
-  papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl, 핵심 결과, DOI, 이전/다음
+  papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl(+ 연결된 Project), 핵심 결과, DOI, 이전/다음
   admin/                 자체 CMS. page.tsx(서버, 쿠키 검증·리다이렉트) → AdminClient(client, ssr:false) → AdminWrapper. login/은 로그인 폼
   api/admin/login|logout 세션 쿠키 발급·삭제 (lib/adminAuth.ts)
   api/save-content/      GET/POST data/{projects,papers,research,pieces}.json (세션 필수. VERCEL: GitHub 커밋 / 로컬: 파일 쓰기)
@@ -154,12 +155,13 @@ app/
   not-found.tsx          커스텀 404
   sitemap.ts, robots.ts  검색엔진용 (lib/site.ts의 siteUrl)
 components/
-  Hero, SectionHeading, ProjectsSection, PostsSection, PublicationsSection, AboutSection(TimelineGroup·groupTimeline export),
+  Hero, SectionHeading, ProjectsSection, PostsSection, PublicationsSection, PaperRow(논문 한 줄, 홈·프로젝트 상세 공용), Authors,
+  AboutSection(TimelineGroup·groupTimeline export),
   ContactSection(+푸터), Button(Button·ButtonLink), PageTransition, MarkdownArticle, AdminAccess, Collapse   ← 서버
   Opening(방 오프닝), Navigation, LocalClock, PieceShelf(타일 + 라이트박스), ResearchSection, RevealObserver,
   CopyButton, ProjectVideo, ImageUploadButton, app/admin/*(page.tsx 제외)                                   ← 'use client'
 data/        *.json + 래퍼 .ts. export 이름: projects · posts · pieces · papers · awards · researchItems(← research 아님) · profile · timeline
-lib/         sections.ts(섹션 정본, homeProjects·labProjects) papers.ts(논문 라벨·정렬) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정·hasHangul) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
+lib/         sections.ts(섹션 정본, homeProjects·labProjects) papers.ts(논문 라벨·정렬) related.ts(프로젝트↔논문·글 연결) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정·hasHangul) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
 types/index.ts   모든 데이터 타입 (Project Post Piece Paper ResearchItem Profile TimelineEntry)
 content/posts/   글 본문 md          public/uploads/  admin 업로드 이미지
 public/images/articles/  글 이미지          public/images/projects/<슬러그>/  프로젝트 화면 캡처(Screens 갤러리)

@@ -7,6 +7,7 @@ import { posts } from '@/data/posts'
 import MarkdownArticle from '@/components/MarkdownArticle'
 import PageTransition from '@/components/PageTransition'
 import { hasHangul } from '@/lib/site'
+import { projectOfPost } from '@/lib/related'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -45,6 +46,7 @@ export default async function PostPage({ params }: Props) {
   const currentIndex = posts.findIndex((item) => item.slug === slug)
   const prev = posts[currentIndex - 1] ?? null
   const next = posts[currentIndex + 1] ?? null
+  const project = projectOfPost(post.slug)
 
   return (
     <PageTransition>
@@ -63,6 +65,11 @@ export default async function PostPage({ params }: Props) {
               {post.title}
             </h1>
             <p className="mt-5 text-[16px] leading-7 text-muted-foreground">{post.summary}</p>
+            {project && (
+              <p className="mt-4 text-[13px] text-muted-foreground">
+                Part of <Link href={`/projects/${project.slug}`} className="detail-inline-link">{project.title} →</Link>
+              </p>
+            )}
           </header>
 
           {post.cover && (

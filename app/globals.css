@@ -585,7 +585,8 @@ html[data-opening="on"] .hero-reveal { opacity: 0; transform: translateY(14px); 
   .work-caption { padding-top: 18px; }
   .work-meta {
     display: flex;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 4px 18px;
     margin: 0;
     font-family: var(--mono);
     font-size: 11.5px;
@@ -594,6 +595,7 @@ html[data-opening="on"] .hero-reveal { opacity: 0; transform: translateY(14px); 
     color: var(--faint);
   }
   .work-meta span:first-child { color: var(--accent); }
+  .work-meta .work-evidence { color: var(--muted-foreground); }
   .work-title {
     margin: 10px 0 0;
     display: flex;
@@ -1036,6 +1038,29 @@ html[data-opening="on"] .hero-reveal { opacity: 0; transform: translateY(14px); 
     color: var(--muted-foreground);
   }
   .detail-back:hover { color: var(--accent); }
+  /* Small section label on detail pages (Publications, Writing), with its count in faint. */
+  .detail-label {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .detail-label span { margin-left: 8px; color: var(--faint); }
+  .detail-label + .pub-list { margin-top: 14px; }
+  /* A cross-link inside running text or a fact row (paper -> project, post -> project). */
+  .detail-inline-link {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 4px;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+  .detail-inline-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  /* Publication rows inside the narrow detail column: a shorter date column. */
+  .pub-list.is-compact .pub-row { grid-template-columns: 6rem minmax(0, 1fr) auto; padding-block: 18px; }
+  .pub-list.is-compact .pub-title { font-size: 16px; }
 
   /* ─── Lab (/lab): side projects and Piece, off the research home ────── */
   .lab-head { padding-top: clamp(112px, 16vh, 160px); }
@@ -1185,6 +1210,7 @@ html[data-opening="on"] .hero-reveal { opacity: 0; transform: translateY(14px); 
   .research-desc { margin-left: 0; }
   .pub-row { grid-template-columns: 1fr; gap: 8px; }
   .pub-role { justify-self: start; }
+  .pub-list.is-compact .pub-row { grid-template-columns: 1fr; gap: 8px; }
   .piece-grid { grid-template-columns: 1fr 1fr; }
   .award-metrics { grid-template-columns: 1fr; }
   .timeline-row { grid-template-columns: 5rem minmax(0, 1fr); }

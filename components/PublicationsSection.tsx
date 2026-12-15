@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import type { Award, Paper } from '@/types'
-import { ROLE_LABEL, byYearThenLead, isLead } from '@/lib/papers'
+import { byYearThenLead, isLead } from '@/lib/papers'
 import SectionHeading from '@/components/SectionHeading'
-import Authors from '@/components/Authors'
+import PaperRow from '@/components/PaperRow'
 
 interface Props {
   no: number
@@ -75,20 +74,7 @@ export default function PublicationsSection({ no, papers, awards }: Props) {
           <ol className="pub-list">
             {group.items.map((paper) => (
               <li key={paper.slug} data-reveal>
-                <Link href={`/papers/${paper.slug}`} className="pub-row">
-                  <span className="pub-year">{paper.year}</span>
-                  <span className="pub-main">
-                    <span className="pub-title" lang="en">{paper.title}</span>
-                    {paper.titleKo && <span className="pub-title-ko">{paper.titleKo}</span>}
-                    <span className="pub-venue">
-                      {paper.authors && <><Authors authors={paper.authors} /> — </>}
-                      {[paper.journal, paper.note].filter(Boolean).join(', ')}
-                    </span>
-                  </span>
-                  {paper.role && (
-                    <span className={`pub-role${paper.role === 'contributing' ? '' : ' is-lead'}`}>{ROLE_LABEL[paper.role] ?? paper.role}</span>
-                  )}
-                </Link>
+                <PaperRow paper={paper} />
               </li>
             ))}
           </ol>
