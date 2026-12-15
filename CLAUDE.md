@@ -2,7 +2,7 @@
 
 퍼스널 브랜딩·아카이브용 포트폴리오 사이트. 영문 골격(섹션명·메타·라벨) + 국문 본문.
 이 문서의 독자는 둘이다. **포트폴리오 매니저**(콘텐츠를 넣는 사람)는 1·2절, **개발자**(코드를 바꾸는 사람)는 1·3절을 본다.
-사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-09-06, 레퍼런스 리디자인 반영)
+사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-12-11, "밤의 연구실" 리디자인 반영)
 
 ---
 
@@ -12,9 +12,9 @@
 
 | 항목 | 값 |
 |------|----|
-| 스택 | Next.js 16 (App Router, dev·build 모두 Turbopack), React 19, TypeScript, Tailwind CSS v4 (`@theme` in CSS, config 파일 없음). 히어로는 지연 로드하는 Three.js, 코버플로우는 rAF, 아코디언은 CSS grid |
-| 폰트 | 산세리프 하나: Inter (라틴) + Noto Sans KR (한글), 둘 다 `next/font`로 셀프 호스팅. 외부 폰트 CSS 없음. 세리프 없음 |
-| 테마 | 다크 기본, 시스템이 라이트면 자동 라이트(`prefers-color-scheme`). 토글 없음 |
+| 스택 | Next.js 16 (App Router, dev·build 모두 Turbopack), React 19, TypeScript, Tailwind CSS v4 (`@theme` in CSS, config 파일 없음). 첫 방문 오프닝은 Blender로 미리 렌더한 영상(3D 런타임 없음), 아코디언은 CSS grid |
+| 폰트 | Fraunces(디스플레이 세리프) · Inter(라틴 UI) · Pretendard(한글, unicode-range 분할) · JetBrains Mono(메타). 전부 npm 패키지에서 셀프 호스팅(`next/font/local`, Google 요청 없음) |
+| 테마 | 다크 하나("밤의 연구실"). 첫 화면이 오프닝 영상 속 모니터 화면이기도 해서 OS 라이트 설정을 따르지 않는다 |
 | 데이터 | `data/*.json` + 얇은 `.ts` 래퍼(`raw as Type`). DB·런타임 검증 없음. **빌드 시 번들에 구워지므로 배포 후 바꾸려면 재배포** |
 | 콘텐츠 편집 | JSON 직접 편집, 또는 `/admin` (Projects · Papers · Research · Piece 탭만) |
 | 배포 | Vercel. `master` push → 프로덕션, 다른 브랜치 push → 프리뷰 URL. 정적 export 아님 |
@@ -34,11 +34,11 @@
 
 ### 1-3. 홈 구조 (한 번만 이해하면 되는 규칙)
 
-- 레퍼런스(코버플로우 데모)의 언어로 만든 "앨범 선반" 홈. HERO는 이름 + 한 줄 정체성 + 소속 + 링크 알약(중앙 정렬, 작게).
-- 섹션 순서: Projects → Post → Piece → Research → Publications & Awards → About → Contact. Projects·Post·Piece·Publications는 **코버플로우 선반**(앞 셋은 `components/Shelf.tsx`, Publications는 `PublicationsSection`이 `CoverflowCarousel`을 직접 쓴다 — 위에 Awards 카드가 얹히므로 `<section>` 중첩을 피했다), Research·About는 중앙 카드, Contact는 중앙 정렬. 번호는 쓰지 않는다.
-- **표시 여부·nav 목록의 정본은 `lib/sections.ts`의 `ORDER`.** 데이터가 빈 섹션(Projects·Post·Piece·Research·Publications)은 페이지와 nav에서 함께 사라진다. About·Contact는 항상 보인다.
-- 선반 규칙: 슬라이드가 3개 이상이면 코버플로우, 미만이면 같은 카드의 정적 나열(`ShelfRow`). 가운데 카드를 누르면 프로젝트·글·논문은 상세로, 피스는 라이트박스. 데이터 → 슬라이드 변환은 `lib/shelves.ts`. **항목 순서는 각 JSON 배열의 순서.** `id`는 화면에 쓰지 않는다.
-- 썸네일 없는 프로젝트는 카테고리 + 제목이 적힌 그라데이션 카드로 나온다. `featured` 플래그는 현재 화면에 쓰이지 않는다.
+- 첫 방문(데스크톱)에는 **오프닝**이 먼저 나온다: 밤의 연구실 책상 → 클릭·스크롤·Enter → 모니터 안으로 들어가며 홈 첫 화면으로 이어진다. 7일 안에 다시 오면, 화면이 작거나(900×520 미만) 모션 줄이기·데이터 절약이 켜져 있거나, `#섹션` 주소로 들어오면 건너뛴다. Skip·Esc로 언제든 끝나고, 푸터의 `Replay opening`(`/?opening`)으로 다시 볼 수 있다. 자세한 건 3-9.
+- 홈 첫 화면(HERO): 이름(세리프) + 한 줄 정체성 + 버튼, 오른쪽에 섹션 목차(Index, 항목 수), 아래에 소속과 수원 현재 시각. **이 화면이 영상 속 모니터에 그대로 비친다.** 히어로를 크게 바꾸면 오프닝을 다시 렌더해야 이어짐이 맞는다(3-9).
+- 섹션 순서: Projects → Post → Research → Publications & Awards → Piece → About → Contact. 각 섹션 머리는 번호(01…) + 세리프 제목 + 오른쪽 한 줄 설명. Projects는 2열 카드, Post는 날짜·제목·요약·태그 행, Research는 펼치는 행, Publications는 수상 카드 + 상태별(게재 / 심사 중 / 프리프린트) 연도순 목록, Piece는 3열 타일 + 라이트박스.
+- **표시 여부·nav·번호의 정본은 `lib/sections.ts`의 `ORDER`.** 데이터가 빈 섹션(Projects·Post·Research·Publications·Piece)은 페이지·nav·목차에서 함께 사라지고 번호가 당겨진다. About·Contact는 항상 보인다.
+- 항목 순서는 각 JSON 배열의 순서(논문만 상태별로 묶은 뒤 연도 내림차순). 썸네일 없는 프로젝트는 번호·분류·제목이 적힌 "인덱스 카드"로 나온다. `id`·`featured`는 화면에 쓰지 않는다.
 
 ---
 
@@ -125,7 +125,7 @@
 
 ### 2-9. 작성 원칙
 
-- 섹션명·메타·라벨은 영문, 본문은 국문. 혼용 문장에서 라틴 문자는 Inter/Cormorant, 한글은 Pretendard/Noto Serif KR로 자동 페어링된다.
+- 섹션명·메타·라벨은 영문, 본문은 국문. 혼용 문장에서 라틴 문자는 Inter(세리프 자리는 Fraunces), 한글은 Pretendard로 자동 페어링된다.
 - 수치·연도는 있는 그대로. 없는 숫자를 만들지 않는다.
 - 플레이스홀더는 `[대괄호]` 표기. 배포 전에 `[`가 남은 곳을 확인한다.
 
@@ -137,31 +137,32 @@
 
 ```
 app/
-  layout.tsx             폰트 배선, 메타(title 템플릿, metadataBase), Navigation
-  page.tsx               홈 조립. visible()/numberOf()는 lib/sections.ts에서, 렌더 순서는 이 파일의 JSX 순서
+  layout.tsx             폰트(next/font/local), 메타, 오프닝 부트 스크립트(<head> 인라인), Navigation
+  page.tsx               홈 조립: Opening + Hero + 섹션들. 번호·표시 여부는 lib/sections.ts, 렌더 순서는 이 파일의 JSX 순서
   about/page.tsx         프로필 상세 (profile + timeline, AboutSection의 groupTimeline 재사용)
-  projects/[slug]/       프로젝트 상세. 번호는 배열 index. 썸네일은 이미지/영상 분기
-  posts/[slug]/          Medium형 아티클. 본문은 fs로 content/posts/*.md 읽음
+  projects/[slug]/       프로젝트 상세. 썸네일은 이미지/영상 분기
+  posts/[slug]/          아티클. 본문은 fs로 content/posts/*.md 읽음
   papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl, 핵심 결과, DOI, 이전/다음
   admin/                 자체 CMS. page.tsx(서버, 쿠키 검증·리다이렉트) → AdminClient(client, ssr:false) → AdminWrapper. login/은 로그인 폼
   api/admin/login|logout 세션 쿠키 발급·삭제 (lib/adminAuth.ts)
   api/save-content/      GET/POST data/{projects,papers,research,pieces}.json (세션 필수. VERCEL: GitHub 커밋 / 로컬: 파일 쓰기)
   api/upload/            이미지 → public/uploads (VERCEL: GitHub 커밋 / 로컬: 파일 쓰기), 영상 → R2 (환경 무관). 세션 필수
   opengraph-image.tsx    OG 이미지 (next/og, 내장 라틴 폰트)
-  globals.css            토큰(@theme), .article-body 타이포, .page-enter
+  globals.css            토큰, 오프닝, 홈·상세 컴포넌트 스타일(@layer components), .article-body
   not-found.tsx          커스텀 404
   sitemap.ts, robots.ts  검색엔진용 (lib/site.ts의 siteUrl)
 components/
-  Hero(+HeroGlow), AboutSection(TimelineGroup·groupTimeline export), ContactSection, PageTransition,
-  MarkdownArticle, AdminAccess, Collapse(CSS 아코디언)                                     ← 서버
-  Navigation(알약 nav), Shelf(코버플로우 선반), PieceShelf(선반 + 라이트박스), PublicationsSection,
-  ResearchSection, RevealObserver(스크롤 등장), HeroGlow(포인터 글로우), CopyButton,
-  ImageUploadButton, ui/coverflow-carousel, app/admin/*(page.tsx 제외)                     ← 'use client'
+  Hero, SectionHeading, ProjectsSection, PostsSection, PublicationsSection, AboutSection(TimelineGroup·groupTimeline export),
+  ContactSection(+푸터), Button(Button·ButtonLink), PageTransition, MarkdownArticle, AdminAccess, Collapse   ← 서버
+  Opening(방 오프닝), Navigation, LocalClock, PieceShelf(타일 + 라이트박스), ResearchSection, RevealObserver,
+  CopyButton, ProjectVideo, ImageUploadButton, app/admin/*(page.tsx 제외)                                   ← 'use client'
 data/        *.json + 래퍼 .ts. export 이름: projects · posts · pieces · papers · awards · researchItems(← research 아님) · profile · timeline
-lib/         sections.ts(섹션 정본) shelves.ts(데이터 → 선반 슬라이드) site.ts(siteUrl·이미지 최적화 판정) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
+lib/         sections.ts(섹션 정본) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
 types/index.ts   모든 데이터 타입 (Project Post Piece Paper ResearchItem Profile TimelineEntry)
 content/posts/   글 본문 md          public/uploads/  admin 업로드 이미지
 public/images/articles/  글 이미지          public/images/projects/<슬러그>/  프로젝트 화면 캡처(Screens 갤러리)
+public/opening/  오프닝 영상(1920·1280 intro/enter mp4)과 정지 화면(first·idle jpg)
+tools/opening/   오프닝을 만드는 Blender 장면 스크립트·인코더·렌더 배치 (3-9)
 ```
 
 이름이 층마다 다르니 그대로 따른다: 섹션 id·앵커는 `about` `projects` `post` `piece` `research` `publications` `contact`(Post·Piece 단수), nav 라벨은 `Publications`인데 섹션 제목은 `Publications & Awards`, admin API `type`은 `projects` `papers` `research` `pieces`.
@@ -170,43 +171,33 @@ public/images/articles/  글 이미지          public/images/projects/<슬러�
 
 - json → `data/*.ts`(`raw as Type`) → 서버 컴포넌트가 직접 import. 클라이언트 컴포넌트에는 직렬화 가능한 props만 넘긴다(`Navigation`은 `profile`을 직접 import하지만 정적 JSON이라 허용).
 - JSON은 빌드 시 번들에 구워지고 `/projects/[slug]`·`/posts/[slug]`는 `generateStaticParams`로 정적 생성된다. 동적 라우트는 `/api/*`와 `/admin`뿐. 로컬 dev에서는 JSON 저장이 HMR로 즉시 반영된다.
-- `lib/sections.ts`가 nav 목록·표시 여부를, `lib/shelves.ts`가 선반 슬라이드를 만든다(`projectSlides` `postSlides` `pieceSlides` `paperSlides`). **홈 섹션을 추가·제거·재배열할 때는 세 곳을 함께 고친다**: ① `ORDER`(id·label·visible), ② `app/page.tsx`의 JSX 블록(순서 포함), ③ 섹션 컴포넌트의 `<section id="…">`(ORDER의 id와 같아야 nav 앵커·활성 표시·`scroll-margin`이 동작).
+- `lib/sections.ts`가 nav·히어로 목차·섹션 번호·표시 여부를 만든다. **홈 섹션을 추가·제거·재배열할 때는 세 곳을 함께 고친다**: ① `ORDER`(id·label·count·visible), ② `app/page.tsx`의 JSX 블록(순서 포함), ③ 섹션 컴포넌트의 `<section id="…">`(ORDER의 id와 같아야 nav 앵커·활성 표시·`scroll-margin`이 동작).
 - 동적 라우트의 `params`는 Next 16에서 `Promise`다: `const { slug } = await params`. 시그니처가 틀리면 빌드의 타입 검증에서 실패한다.
 
-### 3-3. 디자인 시스템 (레퍼런스 = 코버플로우 데모의 언어. 기록은 `docs/design-audit.md` 6절)
+### 3-3. 디자인 시스템 ("밤의 연구실", 2026-12)
 
-> 2026-10-15: 사용자의 전체 디자인 개선 요청으로 홈을 소개/모션 2열, 좌측 섹션 헤더, 640px 앨범, 2열 Post, 분리형 About, 보라색 Contact로 갱신했다. 아래의 이전 중앙 정렬·폭·크기 값보다 `docs/design-redesign-20261015.md` 및 현재 코드가 우선한다. 모션·데이터·폰트·접근성 규칙은 유지한다.
+> 2026-12-11 전면 개편. 이전 기록(코버플로우 선반, Liquid Glass 버튼, Three.js 로봇 히어로)은 `docs/design-*.md`·`docs/robot-*.md`에 남아 있지만 현재 코드에는 없다. 현재 규칙은 이 절과 코드가 정본이다.
 
-> 같은 날 추가 요청: 첫 화면 모션을 NEX Robotics 공개 구도에서 영감을 받은 Three.js 입자 구체로 교체했다. 히어로의 최신 규칙은 `docs/particle-hero-20261015.md` 및 현재 코드가 우선한다. 나머지 섹션에는 이전 리디자인이 유지된다.
-
-> 후속 사용자 선택으로 입자 구체를 실제 Unitree G1 상체 모델 기반 AI 로봇으로 교체했다. 현재 히어로의 정본은 `docs/robot-hero-20261015.md`와 코드다. `RobotExperience`가 `lib/robotScene.ts`를 지연 로드하며, 모델 라이선스와 출처를 `public/models/robot/`에 보관한다.
-
-> 2026-10-16: 로봇 품질 개선으로 모델 표면을 재처리하고, 곡면 바이저·광학 센서가 있는 자체 헬멧과 재질/조명을 적용했다. 외형 구현은 `lib/robotAppearance.ts`, 최신 에셋 및 검증 기록은 `docs/robot-quality-20261016.md`를 따른다.
-
-> 2026-10-17: 60fps App Sites(Wabi/Melius)와 Motion(Betr)을 참고해 큰 타이포, 넓은 로봇 무대, 가로 테마 콘솔, 섹션 헤더/소개/연락처 구성을 개선했다. 테마별 문구·자세·조명 전환과 최신 대체 이미지는 `docs/design-60fps-20261017.md` 및 현재 코드가 정본이다. 데이터와 기존 모델 라이선스는 유지한다.
-
-- 톤: 둥근 카드 + 부드러운 그림자 + 중앙 정렬 + 알약형 UI. 앱 같은 감각이지 편집 디자인이 아니다. 다크 기본, 시스템이 라이트면 자동 라이트. **단일 반응형 레이아웃** — 데스크톱/모바일 분기 컴포넌트를 만들지 않는다.
-- 토큰: `app/globals.css`의 CSS 변수 `--background --foreground --card --muted --muted-foreground --border --ring --shadow-card`(다크 기본값 + `prefers-color-scheme: light` 세트)를 `@theme inline`으로 노출한다 → `bg-background` `text-foreground` `bg-card` `bg-muted` `text-muted-foreground` `border-border` `divide-border` `ring-border` `shadow-card`. **사이트 UI에서 색은 이 토큰만 쓴다.** `black/white/gray-*` 직접값과 opacity 위계(`text-black/60`)는 쓰지 않는다(admin 화면은 예외).
-- 타이포: Inter + Pretendard 하나. 섹션 제목 24~30px semibold `tracking-tight` 중앙 정렬, 카드·항목 제목 15px semibold, 보조 13px `text-muted-foreground`, 메타는 12px `dl`(라벨 좌 muted · 값 우 medium). uppercase 라벨은 11~12px `tracking-[0.18em]`~`[0.22em]`에만. serif·italic·`font-mono` 없음, 숫자는 `tabular-nums`.
-- 형태: 카드 `rounded-2xl` + `shadow-card`(코버플로우 카드는 `shadow-xl`) + `ring-1 ring-border`. 버튼·링크·nav는 `rounded-full`, 입력은 `rounded-xl`. 괘선은 `border-border`/`divide-border`만.
-- 레이아웃: 전부 중앙 정렬. 본문 카드 `max-w-3xl`(About·Contact·Publications·Research), 상세 `max-w-2xl`, 코버플로우 `max-w-5xl`. 섹션 `py-14 sm:py-20`. nav는 `fixed top-4` 알약이라 `section[id]`에 `scroll-margin-top` 5.5rem.
-- 모션: 코버플로우(드래그·rAF settle, 보이는 동안 6초마다 자동 회전하다가 사용자가 만지면 멈춤), 섹션 스크롤 등장(`[data-reveal]` + `RevealObserver`, JS 전에는 숨기지 않음), 히어로 포인터 글로우(`HeroGlow`, 마우스 있을 때만), 카드 hover `-translate-y-1`, 페이지 페이드(`.page-enter`), 아코디언 CSS grid 0.3s. **전부 `prefers-reduced-motion`을 존중한다**(코버플로우는 즉시 이동, 자동 회전·등장·글로우는 꺼짐). 새 모션을 추가하면 같은 규칙을 지킨다.
-- 알약 버튼은 전부 `components/GlassButton.tsx`(Liquid Glass). `as`로 `button`·`a`·`next/link`, `variant`로 `glass`(기본)·`solid`. 광학은 `globals.css`의 `.glass`가 맡고, 포인터 추적은 `components/GlassPointer.tsx`가 `layout.tsx`에서 한 번만 마운트해 `document`의 위임 리스너 하나로 처리한다(알약마다 리스너를 달지 않는다). `--glass-*` 토큰 12개도 `:root`·라이트 블록·`@theme inline` 세 곳 규칙을 따른다.
-- **`.glass` 위에 `transform`·`opacity < 1`·`filter`를 주지 않는다.** backdrop-filter가 걸린 요소라 배경 샘플링이 깨진다(그래서 hover 리프트와 `hover:opacity-90`이 없다). 그림자 깊이와 빛으로 hover를 표현한다.
-- 페이지 테마와 무관하게 **항상 어두운 표면**(Piece 라이트박스) 안에 유리를 넣을 때는 그 컨테이너에 `.on-dark`를 준다. `--glass-*`는 `prefers-color-scheme`을 따르므로, 안 주면 라이트 모드에서 알약이 흰 슬래브가 되고 흰 글자가 묻힌다. `.on-dark`는 `--ring`도 함께 뒤집어 포커스 링이 보이게 한다.
-- **진입 애니메이션에 `animation-fill-mode: both`를 쓰지 않는다.** transform 키프레임이 계속 적용되면 그 요소가 `position: fixed` 자손의 containing block이 되어 모달이 뷰포트가 아니라 문서 전체를 기준으로 잡힌다(`.page-enter`가 실제로 그랬다). `backwards`를 쓴다.
-- 이미지: 선반 카드는 `next/image`(`fill` + `sizes`)로 최적화하되, `lib/site.ts`의 `isOptimizableImage`가 허용하는 소스(로컬 경로, `next.config.ts`의 remotePatterns 호스트)만. 그 밖의 원격 URL과 글 본문·라이트박스는 `<img loading="lazy">` + `eslint-disable-next-line @next/next/no-img-element`. 영상은 `<video autoPlay muted loop playsInline preload="metadata">`.
+- 컨셉: 밤의 연구실 책상, 그 위 모니터에 켜진 화면. 사이트는 그 화면이다. 따뜻한 검정 바탕, 종이색 글자, **스탠드 불빛 호박색(`--accent`) 하나**가 강조색. 달빛 파랑(`--moon`)은 상태 점(현재 시각, ongoing)에만.
+- 토큰(`app/globals.css` `:root` → `@theme inline`): `--background --foreground --card --muted --muted-foreground --faint --border --border-strong --accent --moon --ring --shadow-card` → `bg-background` `text-foreground` `bg-card` `text-muted-foreground` `text-faint` `border-border` 등. **사이트 UI에서 색은 이 토큰만 쓴다**(admin 화면은 예외). 다크 하나라 라이트 세트는 없다.
+- 타이포: 이름·섹션 제목·큰 문장은 Fraunces(`font-serif`, 얇은 330 안팎, 강조는 이탤릭). 항목 제목·본문은 Inter/Pretendard(`font-sans`, 제목 540~560). 번호·날짜·라벨·메타는 JetBrains Mono(`font-mono`, 11~12px, 대문자 라벨은 자간 0.06~0.14em). **한글은 세리프 자리에서도 Pretendard로 떨어진다** — 한글 제목(글·수상명)은 세리프 클래스를 쓰지 않는다.
+- 레이아웃: 컨테이너 `.site-container` = 최대 1320px, 좌우 여백 `--gutter`. 섹션 머리 `.section-head`(번호 · 제목 · 설명 3열, 위 괘선). 목록형 섹션은 7.5rem 날짜/연도 열 + 본문 열의 행. 카드는 모서리 10~14px, 괘선은 `inset box-shadow 1px var(--border)`.
+- 컴포넌트 클래스는 전부 `globals.css`의 `@layer components`에 있다(`.hero-*` `.work-*` `.note-*` `.pub-*` `.award*` `.piece-*` `.timeline-*` `.contact*`). Tailwind 유틸은 상세 페이지·admin처럼 국소적인 곳에 쓴다.
+- 버튼: `components/Button.tsx`의 `Button`/`ButtonLink`(`variant`: 기본 테두리 · `solid` 종이색 · `quiet` 글자만). hover는 호박색.
+- 모션: 오프닝(3-9), 섹션 스크롤 등장(`[data-reveal]` + `RevealObserver`, JS 전에는 숨기지 않음), 카드 이미지 hover 확대(1s), 페이지 페이드(`.page-enter`), 아코디언 CSS grid. **전부 `prefers-reduced-motion`을 존중한다.** 새 모션도 같은 규칙.
+- **진입 애니메이션에 `animation-fill-mode: both`를 쓰지 않는다.** transform 키프레임이 남으면 그 요소가 `position: fixed` 자손(라이트박스)의 containing block이 된다. `backwards`를 쓴다.
+- 배경: `body::before`의 호박색·파랑 radial 빛 + `body::after`의 SVG 노이즈(그레인, opacity 0.05). 그레인 층은 `pointer-events: none`이라 클릭을 막지 않는다.
+- 이미지: `next/image`(`fill` + `sizes`)는 `lib/site.ts`의 `isOptimizableImage`가 허용하는 소스에만. 그 밖의 원격 URL·라이트박스는 `<img loading="lazy">` + `eslint-disable-next-line @next/next/no-img-element`. 영상 썸네일은 그리드에서 `thumbnailPoster`가 있으면 포스터만 보여준다.
 
 ### 3-4. 컨벤션
 
-- 컴포넌트 파일 `PascalCase` + default export. 예외: shadcn식으로 들여온 `components/ui/*`는 kebab-case + named export. 훅 `use*`, 유틸 `camelCase`, 페이지 `page.tsx`. props 타입은 `interface`.
+- 컴포넌트 파일 `PascalCase` + default export(보조 export는 named). 훅 `use*`, 유틸 `camelCase`, 페이지 `page.tsx`. props 타입은 `interface`.
 - import 순서: React/Next → 외부 라이브러리 → 타입/데이터(`@/types` `@/data` `@/lib`) → 내부 컴포넌트(`@/components`).
 - 서버 컴포넌트가 기본. `'use client'`는 상태·이벤트·framer-motion이 필요할 때만(목록은 3-1). `AboutSection`은 헬퍼를 export하므로 서버로 둔다.
 - 데이터 필드 추가 순서: `types/index.ts` → JSON → 사용처 → admin 탭의 `EMPTY`·`fromX`·`toX`. `toX`는 `...existing`을 먼저 펼쳐 폼에 없는 필드를 보존한다(이 규칙을 깨면 admin 저장이 필드를 지운다).
 - `id`는 고유 식별자로만 쓴다(admin이 `Date.now()`로 생성). 화면 번호는 항상 index에서 파생.
-- 폰트는 `app/layout.tsx`의 `next/font`(Inter + Noto Sans KR, 한글은 `preload: false`) + `globals.css` `--font-sans` 체인뿐이다. 외부 폰트 CSS·세리프·모노를 추가하지 않는다(결정 사항). 새 토큰은 `globals.css`의 `:root`·라이트 블록·`@theme inline` 세 곳에 함께 넣는다.
+- 폰트는 `app/layout.tsx`의 `next/font/local`(npm `@fontsource-variable/*`의 woff2) + `pretendard` 패키지의 dynamic-subset CSS 하나뿐이다. `globals.css`는 `--sans --serif --mono` 스택을 `:root`에 두고 `@theme inline`이 `--font-sans/serif/mono`로 노출한다(`@theme inline` 변수는 CSS 변수로 출력되지 않으므로 일반 CSS에서는 `var(--serif)`처럼 `:root` 이름을 쓴다). 외부 폰트 CSS·Google 폰트를 쓰지 않는다(로컬·CI에서 빌드가 네트워크에 의존하지 않게). 새 토큰은 `:root`와 `@theme inline` 두 곳에 함께 넣는다.
 - 절대 URL이 필요하면 `lib/site.ts`의 `siteUrl`을 쓴다(layout 메타, sitemap, robots가 공유).
-- 코버플로우(`components/ui/coverflow-carousel.tsx`)는 외부 소스에 `media`/`kicker`/`autoAdvance`/`onActivate`/`onChange`·플레이스홀더 카드·화면 밖 영상 지연 로드만 더한 것이다. 스타일은 props(`cardClassName` 등)로 조정하고 파일은 최소한으로만 건드린다. `lucide-react` `clsx` `tailwind-merge`는 이 컴포넌트 전용(애니메이션 유틸은 `globals.css`의 `.fade-in`). 새 선반은 `Shelf`에 `lib/shelves.ts`의 변환 함수를 물려 만든다.
 - 커밋 접두사: `[FEAT]` `[FIX]` `[STYLE]` `[DATA]` `[DOCS]`. admin의 자동 커밋은 `[admin]`.
 
 ### 3-5. 환경 변수
@@ -244,5 +235,20 @@ npx next typegen && npx tsc --noEmit && npm run lint && npm run build
 - admin에 Profile · Timeline · Post 탭이 없다 → JSON 직접 편집(2-8).
 - 마크다운 파서: 코드 블록·표 미지원.
 - `README.md` 보일러플레이트.
-- 선반 코버플로우는 슬라이드 3개 이상이어야 제 모습이 난다. 프로젝트 썸네일이 아직 없어 카테고리·제목 카드로 나간다.
+- 프로젝트 3개(Cardiac Output, GBD, Brain MRI FM)는 썸네일이 없어 인덱스 카드로 나간다.
+- 오프닝은 데스크톱 전용(16:9 영상). 모바일 세로 화면용 렌더는 아직 없다.
+- admin 화면은 예전 밝은 스타일 클래스(`border-black` 등)를 그대로 쓴다. 다크 하나로 바뀐 뒤 대비를 아직 손보지 않았다.
 - `public/uploads/1772027226814-grok_2.jpg`는 어디에서도 참조되지 않는 고아 파일.
+
+### 3-9. 오프닝 (방 영상) 다시 만들기
+
+오프닝은 실시간 3D가 아니라 Blender Cycles로 미리 렌더한 영상 두 개다. 브라우저는 영상과 정지 화면만 받는다.
+
+- 흐름: `<head>`의 인라인 스크립트(`lib/opening.ts`의 `OPENING_BOOT_SCRIPT`)가 첫 페인트 전에 `<html data-opening="on">`을 붙일지 정한다 → CSS가 그 속성이 있을 때만 `.opening` 오버레이를 보여준다 → `components/Opening.tsx`가 `intro`(문 쪽에서 책상까지, 2.4초) 재생 → 대기(클릭·휠·Enter·↓·터치) → `enter`(모니터 속으로, 1.4초) → 0.7초 페이드로 실제 페이지가 드러난다. 영상이 4초 안에 시작하지 않거나 오류가 나면 바로 페이지로 넘어간다. 오버레이가 있는 동안 본문과 헤더는 `inert`.
+- `enter`의 마지막 몇 프레임에는 히어로 스크린샷을 모니터 화면 모서리에 맞춰 원근 변환해 섞는다. 그래서 마지막 프레임은 1920×1080 히어로와 픽셀 단위로 같다. **히어로를 바꾸면 스크린샷 → 렌더 → 인코딩을 다시 한다.**
+- 만드는 법(`tools/opening/`):
+  1. 히어로 스크린샷: `npm run build && npx next start` 후 1920×1080 창, `devicePixelRatio` 1로 `/`를 캡처해 `tools/opening/tex/screen_home.png`에 둔다(오프닝이 뜨지 않게 `localStorage`의 `mk-opening-seen`을 채우거나 캡처 전에 Skip).
+  2. 렌더: `render_all.ps1`(Windows, Blender 4.5, GPU) 또는 `blender -b -P room.py -- --mode anim --range 1-72 ...`와 `--range 101-142 ...`. RTX 4080에서 1080p·256샘플·헤이즈 기준 프레임당 약 14초, 114프레임에 약 26분.
+  3. 화면 모서리: `blender -b -P room.py -- --mode corners --res 1920 --out <dir>` → `corners.json`(카메라가 바뀌지 않으면 다시 만들 필요 없음).
+  4. 인코딩: `python3 encode.py --frames <렌더 폴더> --corners <corners.json> --screen tex/screen_home.png --out public/opening` → H.264 mp4(1920·1280)와 `first.jpg`·`idle.jpg`.
+- 장면은 전부 `room.py` 코드로 만든다(외부 에셋 없음). 조명·카메라 동선·재질을 바꿀 때는 `--mode still --frames 1,72,142`로 시안부터 본다.

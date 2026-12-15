@@ -3,58 +3,42 @@
 import { useState } from 'react'
 import type { ResearchItem } from '@/types'
 import Collapse from '@/components/Collapse'
+import SectionHeading from '@/components/SectionHeading'
 
 interface Props {
+  no: number
   items: ResearchItem[]
 }
 
-export default function ResearchSection({ items }: Props) {
+/** Research threads as rows; the description opens in place. Hidden when there are none. */
+export default function ResearchSection({ no, items }: Props) {
   const [openId, setOpenId] = useState<number | null>(null)
 
   if (items.length === 0) return null
 
   return (
-    <section id="research" data-reveal className="mx-auto max-w-3xl px-6 py-14 sm:py-20">
-      <h2 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Research</h2>
-
-      <div className="mt-8 divide-y divide-border rounded-2xl border border-border bg-card shadow-card">
+    <section id="research" className="home-section site-container" aria-labelledby="research-title">
+      <SectionHeading no={no} id="research-title" title="Research" count={items.length} />
+      <ul className="research-list">
         {items.map((item) => {
           const open = openId === item.id
           return (
-            <div key={item.id} className="px-5 py-4 sm:px-6">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setOpenId(open ? null : item.id)}
-                className="group flex w-full cursor-pointer items-start justify-between gap-4 rounded-lg border-0 bg-transparent p-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold tracking-tight">{item.title}</p>
-                  {item.tags.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {item.tags.map((tag) => (
-                        <span key={tag} className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] text-muted-foreground">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <span className={`text-[11px] font-medium ${item.status === 'ongoing' ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    {item.status === 'ongoing' ? '● ongoing' : '○ completed'}
-                  </span>
-                  <span className="text-muted-foreground" aria-hidden="true">{open ? '−' : '+'}</span>
-                </div>
+            <li key={item.id} data-reveal>
+              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)} className="research-row">
+                <span className={`research-status${item.status === 'ongoing' ? ' is-ongoing' : ''}`}>
+                  {item.status === 'ongoing' ? 'Ongoing' : 'Completed'}
+                </span>
+                <span className="research-title">{item.title}</span>
+                <span className="research-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</span>
+                <span className="research-toggle" aria-hidden="true">{open ? '−' : '+'}</span>
               </button>
-
               <Collapse open={open}>
-                <p className="mt-4 pb-1 text-[13px] leading-6 text-muted-foreground">{item.description}</p>
+                <p className="research-desc">{item.description}</p>
               </Collapse>
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </section>
   )
 }

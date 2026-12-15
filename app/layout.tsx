@@ -1,28 +1,39 @@
-import type { Metadata } from "next";
-import { Inter, Noto_Sans_KR } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Navigation from "@/components/Navigation";
 import RevealObserver from "@/components/RevealObserver";
-import GlassPointer from "@/components/GlassPointer";
 import { getHomeSections } from "@/lib/sections";
 import { siteUrl } from "@/lib/site";
+import { OPENING_BOOT_SCRIPT } from "@/lib/opening";
 import { profile } from "@/data/profile";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
-// One sans for everything: Inter for Latin, Noto Sans KR for Hangul. Both self-hosted by next/font
-// (no render-blocking external stylesheet). Noto Sans KR ships as unicode-range slices, so only the
-// glyph ranges a page uses are downloaded.
-// Variable fonts: one file per script (Inter) / per slice (Noto Sans KR) instead of one per weight,
-// which keeps the generated @font-face CSS small.
-const inter = Inter({
-  subsets: ["latin"],
+// All fonts are self-hosted from npm packages (no request to Google at build or run time).
+// Fraunces: the display serif (names, section titles). Inter: Latin UI text. Pretendard: Hangul,
+// loaded as unicode-range slices so a page only downloads the glyphs it uses. JetBrains Mono: meta.
+const fraunces = localFont({
+  src: [
+    { path: "../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2", style: "normal" },
+    { path: "../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2", style: "italic" },
+  ],
+  weight: "100 900",
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const inter = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
 
-const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
+const mono = localFont({
+  src: "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
+  variable: "--font-jetbrains",
   display: "swap",
-  preload: false,
 });
 
 const description = profile.identityEn || profile.identity;
@@ -42,18 +53,27 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0e0d0c",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${inter.variable} ${notoSansKr.variable}`}>
+    <html lang="ko" className={`${fraunces.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Decides before first paint whether the room opening plays, so neither the page nor
+            the overlay flashes. Sets <html data-opening="on"> only on a first visit to "/". */}
+        <script dangerouslySetInnerHTML={{ __html: OPENING_BOOT_SCRIPT }} />
+      </head>
       <body className="bg-background text-foreground font-sans antialiased">
         <a className="skip-link" href="#main-content">본문으로 건너뛰기</a>
         <Navigation sections={getHomeSections()} />
         <RevealObserver />
-        <GlassPointer />
         {children}
       </body>
     </html>
