@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import GlassButton from '@/components/GlassButton'
+import Button from '@/components/Button'
 
 interface CopyButtonProps {
   text: string
@@ -27,8 +27,8 @@ export default function CopyButton({ text, label, copiedLabel = 'Copied', classN
   }
 
   return (
-    <GlassButton onClick={copy} aria-live="polite" className={className}>
+    <Button onClick={copy} aria-live="polite" className={className}>
       {state === 'copied' ? copiedLabel : state === 'failed' ? 'Copy failed' : label}
-    </GlassButton>
+    </Button>
   )
 }

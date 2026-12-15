@@ -3,20 +3,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Piece } from '@/types'
-import { pieceSlides } from '@/lib/shelves'
 import { isVideoSrc } from '@/lib/site'
-import Shelf from '@/components/Shelf'
+import SectionHeading from '@/components/SectionHeading'
 import CopyButton from '@/components/CopyButton'
 
 interface PieceShelfProps {
+  no: number
   pieces: Piece[]
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
 
-/** Piece 선반. 가운데 카드를 누르면 라이트박스로 원본과 프롬프트를 보여준다. ←/→로 이동, Esc로 닫기. */
-export default function PieceShelf({ pieces }: PieceShelfProps) {
+/** Piece 그리드. 타일을 누르면 라이트박스로 원본과 프롬프트를 보여준다. ←/→로 이동, Esc로 닫기. */
+export default function PieceShelf({ no, pieces }: PieceShelfProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const open = openIndex === null ? null : pieces[openIndex] ?? null
@@ -76,13 +76,31 @@ export default function PieceShelf({ pieces }: PieceShelfProps) {
 
   return (
     <>
-      <Shelf
-        id="piece"
-        title="Piece"
-        description="AI 생성 이미지와 영상. 카드를 누르면 프롬프트를 볼 수 있습니다."
-        slides={pieceSlides(pieces)}
-        onActivate={(index) => setOpenIndex(index)}
-      />
+      <section id="piece" className="home-section site-container" aria-labelledby="piece-title">
+        <SectionHeading no={no} id="piece-title" title="Piece" count={count}
+          description="AI 생성 이미지와 영상. 누르면 프롬프트를 볼 수 있습니다." />
+        <ul className="piece-grid">
+          {pieces.map((piece, i) => (
+            <li key={piece.id} data-reveal>
+              <button type="button" className="piece-tile" onClick={() => setOpenIndex(i)}
+                aria-label={`${piece.title ?? 'Untitled'} — 프롬프트 보기`}>
+                <span className="piece-media">
+                  {isVideoSrc(piece.image) ? (
+                    <video src={piece.image} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={piece.image} alt="" loading="lazy" decoding="async" />
+                  )}
+                </span>
+                <span className="piece-caption">
+                  <span>{piece.title ?? 'Untitled'}</span>
+                  <span>{piece.date}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {open && openIndex !== null && createPortal(
         <div
@@ -121,7 +139,7 @@ export default function PieceShelf({ pieces }: PieceShelfProps) {
               )}
             </div>
 
-            <div className="shrink-0 rounded-2xl border border-white/10 bg-motion-ink p-5 text-white md:w-72">
+            <div className="shrink-0 rounded-2xl border border-white/10 bg-card p-5 text-white md:w-72">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-[15px] font-semibold tracking-tight">{open.title ?? 'Untitled'}</h3>
                 <span className="text-[11px] tabular-nums text-white/50" aria-live="polite">
