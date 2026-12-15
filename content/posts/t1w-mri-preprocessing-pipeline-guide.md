@@ -1,5 +1,5 @@
 > **핵심 요약**
-> 여러 cohort에서 들어온 T1w MRI를 연구에 바로 넣기 위해서는 방향, 해상도, 크기, intensity scale, brain mask, segmentation, ROI, QC 기준을 하나의 **입력 계약(input contract)** 으로 맞춰야 한다. 이 문서는 `KDRC_24006526 / ses-1` 예시 이미지를 따라 raw-like T1w MRI가 최종 model-ready tensor가 되는 과정을 설명한다.
+> 여러 cohort에서 들어온 T1w MRI를 연구에 바로 넣기 위해서는 방향, 해상도, 크기, intensity scale, brain mask, segmentation, ROI, QC 기준을 하나의 **입력 계약(input contract)** 으로 맞춰야 한다. 이 문서는 예시 피험자 한 명의 이미지를 따라 raw-like T1w MRI가 최종 model-ready tensor가 되는 과정을 설명한다.
 
 ![전체 전처리 단계 montage](/images/articles/mri-gallery-20260507/00_stage_montage.jpg)
 
@@ -47,7 +47,7 @@
 
 ## 예시 산출물
 
-- Raw/native-like input: `/home/vlm/data/preprocessed_minyoung4/cross_sectional/KDRC/KDRC_24006526/native_t1w.nii.gz`
+- Raw/native-like input: `<subject>/native_t1w.nii.gz`
 - QC image: `01_native_input.jpg`
 
 ## 연구적으로 중요한 이유
@@ -93,8 +93,8 @@ HD-BET는 skull, scalp, neck, background를 제거해서 brain-only image와 bra
 
 ## 예시 산출물
 
-- Brain-extracted image: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/native_t1w_hdbet.nii.gz`
-- Brain mask: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/native_t1w_hdbet_bet.nii.gz`
+- Brain-extracted image: `<subject>/t1w/native_t1w_hdbet.nii.gz`
+- Brain mask: `<subject>/t1w/native_t1w_hdbet_bet.nii.gz`
 - QC images: `02_hdbet_brain.jpg`, `03_hdbet_mask_overlay.jpg`
 
 ## QC 체크리스트
@@ -118,7 +118,7 @@ FastSurfer는 T1w brain을 anatomical labels로 분할한다. 이 단계는 예�
 
 ## 예시 산출물
 
-- FastSurfer segmentation: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/fastsurfer/24006526/mri/aparc.DKTatlas+aseg.deep.mgz`
+- FastSurfer segmentation: `<subject>/t1w/fastsurfer/<subject>/mri/aparc.DKTatlas+aseg.deep.mgz`
 - HD-BET/native grid로 재표본화된 segmentation: `aparc_DKT_on_hdbet_grid.nii.gz`
 - 우선 사용 QC image: `04_fastsurfer_seg_overlay_affine_corrected.jpg`
 
@@ -149,7 +149,7 @@ FastSurfer label에서 hippocampus, amygdala, entorhinal cortex, parahippocampal
 
 ## 예시 산출물
 
-- Hippocampus ROI: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/roi_masks/hippocampus.nii.gz`
+- Hippocampus ROI: `<subject>/t1w/roi_masks/hippocampus.nii.gz`
 - Gallery-local corrected hippocampus mask: `hippocampus_on_hdbet_grid.nii.gz`
 - QC image: `05_roi_hippocampus_overlay_affine_corrected.jpg`
 
@@ -202,8 +202,8 @@ Deep learning 모델은 보통 fixed shape tensor를 요구한다. 원본 MRI sh
 
 ## 예시 산출물
 
-- Final model input: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/final_tensor/t1w_brain_1mm_RAS_192x224x192_zscore.nii.gz`
-- Final brain mask: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/final_tensor/brain_mask_1mm_RAS_192x224x192.nii.gz`
+- Final model input: `<subject>/t1w/final_tensor/t1w_brain_1mm_RAS_192x224x192_zscore.nii.gz`
+- Final brain mask: `<subject>/t1w/final_tensor/brain_mask_1mm_RAS_192x224x192.nii.gz`
 - QC image: `06_final_tensor_mask_overlay.jpg`
 
 ## 연구적으로 중요한 이유
@@ -238,9 +238,3 @@ JEPA/SSL, PET amyloid transfer, longitudinal progression modeling은 이 기반 
 ## 관련 글
 
 - 알츠하이머 MRI ROI mask 시각 가이드
-
-## 참고한 내부 evidence
-
-- Source gallery: `/home/vlm/data/preprocessed_official/v1/_reports/preprocessing_stage_gallery_20260507`
-- 직접 확인한 이미지: `00_stage_montage.jpg`, `01_native_input.jpg`, `02_hdbet_brain.jpg`, `03_hdbet_mask_overlay.jpg`, `04_fastsurfer_seg_overlay_affine_corrected.jpg`, `05_roi_hippocampus_overlay_affine_corrected.jpg`, `06_final_tensor_mask_overlay.jpg`
-- Alignment caveat source: `overlay_alignment_diagnosis.json`

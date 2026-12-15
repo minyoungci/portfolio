@@ -1,5 +1,5 @@
 > **핵심 요약**
-> 이 글은 `KDRC_24006526 / ses-1` T1w MRI 위에 알츠하이머 및 치매 연구에서 자주 다루는 구조적 ROI를 overlay로 보여주고, 각 구조가 어디에 있으며 어떤 해석 오류를 조심해야 하는지 정리한다.
+> 이 글은 예시 피험자 한 명의 T1w MRI 위에 알츠하이머 및 치매 연구에서 자주 다루는 구조적 ROI를 overlay로 보여주고, 각 구조가 어디에 있으며 어떤 해석 오류를 조심해야 하는지 정리한다.
 
 > **중요한 주의**
 > 아래 이미지는 한 subject의 segmentation QC 예시다. 이 이미지 하나로 알츠하이머 여부, 인지 상태, amyloid positivity를 판단할 수 없다. ROI mask는 “측정 범위”를 보여주는 것이지 “진단 결과”가 아니다.
@@ -10,8 +10,8 @@
 
 원본 gallery에는 hippocampus ROI overlay가 포함되어 있었다. 이 글에서는 같은 gallery의 `aparc_DKT_on_hdbet_grid.nii.gz`와 `native_t1w_hdbet.nii.gz`를 이용해 AD 관련 구조별 overlay 이미지를 추가로 사용한다.
 
-- Source segmentation: `/home/vlm/data/preprocessed_official/v1/_reports/preprocessing_stage_gallery_20260507/aparc_DKT_on_hdbet_grid.nii.gz`
-- Source T1w brain: `/home/vlm/data/preprocessed_official/v1/KDRC/subjects/24006526/ses-1/t1w/native_t1w_hdbet.nii.gz`
+- Source segmentation: `<gallery>/aparc_DKT_on_hdbet_grid.nii.gz`
+- Source T1w brain: `<subject>/t1w/native_t1w_hdbet.nii.gz`
 - Generated assets: `/images/articles/mri-gallery-20260507/ad_roi_masks/`
 
 육안 QC상 montage에서는 ROI가 대체로 기대되는 해부학적 위치에 있으며, 뇌 밖으로 크게 벗어나거나 명백한 gross misregistration을 보이지 않는다. 단, 이는 정량적 segmentation validation이 아니라 시각적 sanity check다.
