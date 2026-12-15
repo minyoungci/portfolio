@@ -35,7 +35,7 @@
 ### 1-3. 홈 구조 (한 번만 이해하면 되는 규칙)
 
 - 첫 방문(데스크톱)에는 **오프닝**이 먼저 나온다: 밤의 연구실 책상 → 클릭·스크롤·Enter → 모니터 안으로 들어가며 홈 첫 화면으로 이어진다. 7일 안에 다시 오면, 화면이 작거나(900×520 미만) 모션 줄이기·데이터 절약이 켜져 있거나, `#섹션` 주소로 들어오면 건너뛴다. Skip·Esc로 언제든 끝나고, 푸터의 `Replay opening`(`/?opening`)으로 다시 볼 수 있다. 자세한 건 3-9.
-- 홈 첫 화면(HERO): 이름(세리프) → 역할(`tagline`) + 자격 줄(`position · affiliation`) → 한 줄 정체성(국문) → 근거 줄(게재 논문 수·제1/공동제1저자 수·수상. `papers.json`·`awards.json`에서 계산하고 Publications로 연결) → 버튼. 오른쪽에 섹션 목차(Index, 항목 수), 아래에 지역과 현재 시각. **이 화면이 영상 속 모니터에 그대로 비친다.** 히어로를 크게 바꾸면 오프닝을 다시 렌더해야 이어짐이 맞는다(3-9). 2026-12-15에 자격·근거 줄을 넣고 이름 위 라벨을 뺐으므로 영상 속 모니터는 아직 예전 히어로다(다시 렌더하기 전까지는 마지막 페이드가 덮는다).
+- 홈 첫 화면(HERO): 이름(세리프) → 역할(`tagline`) + 자격 줄(`position · affiliation`) → 한 줄 정체성(국문) → 근거 줄(게재 논문 수·제1/공동제1저자 수·수상. `papers.json`·`awards.json`에서 계산하고 Publications로 연결) → 버튼. 오른쪽에 섹션 목차(Index, 항목 수), 아래에 지역과 현재 시각. **이 화면이 영상 속 모니터에 그대로 비친다.** 히어로를 크게 바꾸면 오프닝을 다시 렌더해야 이어짐이 맞는다(3-9). 마지막 렌더는 2026-12-15(자격·근거 줄이 들어간 지금 히어로). 논문 수 같은 숫자만 바뀌는 정도는 다시 렌더하지 않아도 마지막 페이드가 덮는다.
 - 섹션 순서: Publications & Awards → Projects → Research → Post → About → Contact. **근거(논문·수상)를 히어로 바로 뒤에 둔다.** 각 섹션 머리는 번호(01…) + 세리프 제목 + 오른쪽 한 줄 설명. Publications는 수상 카드 + 상태별(Published / Under review / Preprints) 목록(연도 내림차순, 같은 해 안에서는 제1·공동제1저자 먼저, 저자 목록에서 본인 이름 굵게), Projects는 2열 카드, Research는 펼치는 행, Post는 날짜·제목·요약·태그 행.
 - **`/lab`**: 연구 밖의 작업. `projects.json`에서 `lab: true`인 프로젝트(개인 도구)와 Piece(3열 타일 + 라이트박스)가 여기 있고 홈·nav·목차에는 없다. 푸터의 `Lab` 링크로만 들어간다. 이 프로젝트들의 상세 페이지는 "← Lab"으로 돌아가고 이전/다음도 lab 안에서만 움직인다.
 - **표시 여부·nav·번호의 정본은 `lib/sections.ts`의 `ORDER`.** 데이터가 빈 섹션(Publications·Projects·Research·Post)은 페이지·nav·목차에서 함께 사라지고 번호가 당겨진다. About·Contact는 항상 보인다.
@@ -251,8 +251,8 @@ npx next typegen && npx tsc --noEmit && npm run lint && npm run build
 - 흐름: `<head>`의 인라인 스크립트(`lib/opening.ts`의 `OPENING_BOOT_SCRIPT`)가 첫 페인트 전에 `<html data-opening="on">`을 붙일지 정한다 → CSS가 그 속성이 있을 때만 `.opening` 오버레이를 보여준다 → `components/Opening.tsx`가 `intro`(문 쪽에서 책상까지, 2.4초) 재생 → 대기(클릭·휠·Enter·↓·터치) → `enter`(모니터 속으로, 1.4초) → 0.7초 페이드로 실제 페이지가 드러난다. 영상이 4초 안에 시작하지 않거나 오류가 나면 바로 페이지로 넘어간다. 오버레이가 있는 동안 본문과 헤더는 `inert`.
 - `enter`의 마지막 몇 프레임에는 히어로 스크린샷을 모니터 화면 모서리에 맞춰 원근 변환해 섞는다. 그래서 마지막 프레임은 1920×1080 히어로와 픽셀 단위로 같다. **히어로를 바꾸면 스크린샷 → 렌더 → 인코딩을 다시 한다.**
 - 만드는 법(`tools/opening/`):
-  1. 히어로 스크린샷: `npm run build && npx next start` 후 1920×1080 창, `devicePixelRatio` 1로 `/`를 캡처해 `tools/opening/tex/screen_home.png`에 둔다(오프닝이 뜨지 않게 `localStorage`의 `mk-opening-seen`을 채우거나 캡처 전에 Skip).
+  1. 히어로 스크린샷: `npm run build && npx next start -p 3011` 후 1920×1080, `devicePixelRatio` 1로 `/`를 캡처해 `tools/opening/tex/screen_home.png`에 둔다. 헤드리스 Chrome 한 줄이면 된다(모션 줄이기 플래그가 오프닝을 건너뛰고 등장 애니메이션 없이 최종 상태를 찍는다): `chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1920,1080 --force-prefers-reduced-motion --virtual-time-budget=10000 --screenshot=<파일> http://localhost:3011/`
   2. 렌더: `render_all.ps1`(Windows, Blender 4.5, GPU) 또는 `blender -b -P room.py -- --mode anim --range 1-72 ...`와 `--range 101-142 ...`. RTX 4080에서 1080p·256샘플·헤이즈 기준 프레임당 약 14초, 114프레임에 약 26분.
-  3. 화면 모서리: `blender -b -P room.py -- --mode corners --res 1920 --out <dir>` → `corners.json`(카메라가 바뀌지 않으면 다시 만들 필요 없음).
+  3. 화면 모서리: `blender -b -P room.py -- --mode corners --res 1920 --screen tex/screen_home.png --out <dir>` → `corners.json`(기본 텍스처 `screen_placeholder.png`가 저장소에 없어서 `--screen`을 꼭 넘긴다. 카메라가 바뀌지 않으면 다시 만들 필요 없음). 렌더 프레임·`corners.json`은 커밋하지 않는다(저장소 밖 임시 폴더에 둔다).
   4. 인코딩: `python3 encode.py --frames <렌더 폴더> --corners <corners.json> --screen tex/screen_home.png --out public/opening` → H.264 mp4(1920·1280)와 `first.jpg`·`idle.jpg`.
 - 장면은 전부 `room.py` 코드로 만든다(외부 에셋 없음). 조명·카메라 동선·재질을 바꿀 때는 `--mode still --frames 1,72,142`로 시안부터 본다.
