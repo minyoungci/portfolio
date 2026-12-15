@@ -137,37 +137,6 @@
 - Updated home, responsive navigation, public detail styles, motion controls and Piece lightbox. Data records unchanged; corrected published/preprint count presentation.
 - Design decisions and validation scope: `docs/design-redesign-20261015.md`.
 
-## 2026-10-15 — Interactive particle hero
-
-- Added a real Three.js particle sphere, purple display typography and pointer/touch response to the homepage hero, based on the public NEX Robotics composition.
-- Added mobile quality caps, motion suspension, keyboard pause/play and static fallbacks; retained profile/content data.
-- Reference access limits, implementation and verification scope: `docs/particle-hero-20261015.md`.
-- Local implementation candidate; no production push for this version.
-
-## 2026-10-15 — Interactive AI robot hero
-
-- User selected an AI-themed robot instead of the particle sphere or space scene.
-- Added a licensed real G1 upper-body mesh, articulated gaze/greeting, drag rotation, AI theme morphs, scan, zoom/reset and accessible motion controls.
-- Produced separate Meshopt assets: 0.89 MB desktop and 0.35 MB mobile, plus a locally rendered transparent fallback poster. Credits and full BSD notice ship with the model.
-- Replaced the now-unused particle runtime/component; retained all portfolio data and lower sections.
-- Implementation, provenance and verification: `docs/robot-hero-20261015.md`.
-- Local candidate only; production deployment requires approval for this robot version.
-
-## 2026-10-16 — Robot visual quality
-
-- Rebuilt the helmet with a curved optical visor, sensor lenses and temple actuators. Refined ceramic armor, titanium joints, graphite recesses, finger grips and the layered AI chest core.
-- Reprocessed desktop/mobile source meshes with edge-aware weighted normals and small bevels; removed the replaced original head. New Meshopt assets: 2.31 MB desktop / 0.92 MB mobile.
-- Added studio softbox reflections and self-shadows; regenerated the fallback poster. Retained the existing controls and motion/accessibility lifecycle.
-- Current assets, provenance, verification and release boundary: `docs/robot-quality-20261016.md`. Local candidate; no production push.
-
-## 2026-10-17 — 60fps web design refinement
-
-- Inspected Wabi and Melius in 60fps App Sites and Betr by Motto in Motion. Applied their text/object coordination, spatial entrance and purple display-type principles to the existing portfolio.
-- Enlarged and integrated the robot stage, strengthened the name and shared section typography, restyled About/Contact, and moved reveals to headings. Added one-time robot entrance, coordinated theme poses/colors and pointer lighting; regenerated the fallback poster.
-- Preserved all content data, model licensing, coverflow behavior and existing robot controls. Typegen, TypeScript, ESLint and production build passed; production browser suites passed 48/48 + 36/36 checks.
-- Reference mapping, motion parameters, screenshots and verification limits: `docs/design-60fps-20261017.md`.
-- Local development preview 3111 and production-build preview 3112. No push or deployment of this version.
-
 ## 2026-10-17 — HaruDual first project
 
 - Added 하루두알 as the first Projects record with a unique ID, development status, verified feature overview and React Native/Django stack.

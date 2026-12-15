@@ -176,7 +176,7 @@ tools/opening/   오프닝을 만드는 Blender 장면 스크립트·인코더·
 
 ### 3-3. 디자인 시스템 ("밤의 연구실", 2026-12)
 
-> 2026-12-11 전면 개편. 이전 기록(코버플로우 선반, Liquid Glass 버튼, Three.js 로봇 히어로)은 `docs/design-*.md`·`docs/robot-*.md`에 남아 있지만 현재 코드에는 없다. 현재 규칙은 이 절과 코드가 정본이다.
+> 2026-12-11 전면 개편. 이전 기록(코버플로우 선반, Liquid Glass 버튼)은 `docs/design-*.md`에 남아 있지만 현재 코드에는 없다. 3D 로봇·파티클 히어로 기록은 2026-12-15에 지웠다(git 기록에만 있음). 현재 규칙은 이 절과 코드가 정본이다.
 
 - 컨셉: 밤의 연구실 책상, 그 위 모니터에 켜진 화면. 사이트는 그 화면이다. 따뜻한 검정 바탕, 종이색 글자, **스탠드 불빛 호박색(`--accent`) 하나**가 강조색. 달빛 파랑(`--moon`)은 상태 점(현재 시각, ongoing)에만.
 - 토큰(`app/globals.css` `:root` → `@theme inline`): `--background --foreground --card --muted --muted-foreground --faint --border --border-strong --accent --moon --ring --shadow-card` → `bg-background` `text-foreground` `bg-card` `text-muted-foreground` `text-faint` `border-border` 등. **사이트 UI에서 색은 이 토큰만 쓴다**(admin 화면은 예외). 다크 하나라 라이트 세트는 없다.
