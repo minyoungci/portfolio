@@ -2,23 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { papers } from '@/data/papers'
-import type { AuthorRole, Paper } from '@/types'
+import type { Paper } from '@/types'
+import { ROLE_LABEL, STATUS_LABEL, VENUE_LABEL } from '@/lib/papers'
 import PageTransition from '@/components/PageTransition'
+import Authors from '@/components/Authors'
 
 export function generateStaticParams() {
   return papers.map((p) => ({ slug: p.slug }))
-}
-
-const ROLE_LABEL: Record<AuthorRole, string> = {
-  first: '제1저자',
-  'co-first': '공동제1저자',
-  contributing: '공저자',
-}
-
-const STATUS_LABEL: Record<string, string> = {
-  published: '게재',
-  preprint: '프리프린트',
-  'under-review': '심사 중',
 }
 
 const LINKS: { key: keyof Paper['links']; label: string }[] = [
@@ -72,7 +62,7 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
           </span>
         </div>
 
-        <h1 className="mt-4 text-[clamp(1.5rem,4vw,2.1rem)] font-semibold leading-tight tracking-tight">
+        <h1 className="mt-4 text-[clamp(1.5rem,4vw,2.1rem)] font-semibold leading-tight tracking-tight" lang="en">
           {paper.title}
         </h1>
         {paper.titleKo && <p className="mt-3 text-[15px] leading-7 text-muted-foreground">{paper.titleKo}</p>}
@@ -80,24 +70,24 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
         <dl className="mt-8 divide-y divide-border rounded-2xl border border-border bg-card px-5 shadow-card sm:px-6">
           <div className="flex gap-4 py-3.5 text-[13px]">
             <dt className="w-24 shrink-0 text-muted-foreground">
-              {status === 'under-review' ? '투고처' : '학술지'}
+              {VENUE_LABEL[status]}
             </dt>
             <dd className="min-w-0 flex-1 font-medium">{paper.journal}</dd>
           </div>
           <div className="flex gap-4 py-3.5 text-[13px]">
-            <dt className="w-24 shrink-0 text-muted-foreground">연도</dt>
+            <dt className="w-24 shrink-0 text-muted-foreground">Year</dt>
             <dd className="min-w-0 flex-1 font-medium tabular-nums">{paper.year}</dd>
           </div>
           {paper.note && (
             <div className="flex gap-4 py-3.5 text-[13px]">
-              <dt className="w-24 shrink-0 text-muted-foreground">서지</dt>
+              <dt className="w-24 shrink-0 text-muted-foreground">Details</dt>
               <dd className="min-w-0 flex-1">{paper.note}</dd>
             </div>
           )}
           {paper.authors && (
             <div className="flex gap-4 py-3.5 text-[13px]">
-              <dt className="w-24 shrink-0 text-muted-foreground">저자</dt>
-              <dd className="min-w-0 flex-1 leading-6">{paper.authors}</dd>
+              <dt className="w-24 shrink-0 text-muted-foreground">Authors</dt>
+              <dd className="min-w-0 flex-1 leading-6"><Authors authors={paper.authors} /></dd>
             </div>
           )}
         </dl>

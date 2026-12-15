@@ -41,12 +41,12 @@ const description = profile.identityEn || profile.identity;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${profile.name} — ${profile.tagline}`,
+    default: `${profile.name}, ${profile.tagline}`,
     template: `%s — ${profile.name}`,
   },
   description,
   openGraph: {
-    title: `${profile.name} — ${profile.tagline}`,
+    title: `${profile.name}, ${profile.tagline}`,
     description,
     siteName: profile.name,
     type: "website",

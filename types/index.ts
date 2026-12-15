@@ -26,7 +26,8 @@ export interface Project {
   mediaCaption?: string;
   images: ProjectImage[];
   links: ProjectLinks;
-  featured: boolean;   // true면 hero "Selected work"에 노출
+  featured: boolean;   // 현재 화면에 쓰이지 않는다(admin 저장 시 보존)
+  lab?: boolean;       // true면 홈 Projects가 아니라 /lab(개인 도구·실험)에 나온다
 }
 
 /** 게재 상태. 'published'가 기본이고, 나머지는 목록에서 따로 묶인다. */
@@ -45,7 +46,6 @@ export interface Paper {
   status?: PaperStatus;  // 없으면 published
   role?: AuthorRole;
   note?: string;       // 권·호·쪽, 투고일 등 보조 표기
-  thumbnail?: string;  // 논문 첫 면 캡처 (/images/papers/<slug>.jpg). 선반 카드에 쓰인다
   abstract?: string;   // 핵심 결과
   links: { arxiv?: string; pdf?: string; doi?: string };
 }
@@ -112,6 +112,7 @@ export interface Profile {
   tagline: string;       // "Medical AI / Futurist"
   identity: string;      // 한 줄 정체성 (국문)
   identityEn?: string;   // 영문 보조 문장
+  position?: string;     // 학위 과정 등 현재 자리. hero 자격 줄에서 affiliation 앞에 붙는다
   affiliation?: string;
   location?: string;
   email: string;

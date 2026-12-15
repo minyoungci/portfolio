@@ -7,14 +7,23 @@ import SectionHeading from '@/components/SectionHeading'
 interface Props {
   no: number
   projects: Project[]
+  /** Section id (anchor). The home uses "projects"; /lab reuses this grid under its own id. */
+  id?: string
+  title?: string
+  description?: string
 }
 
 /** Projects as a two-column grid of cards. Order is the order of data/projects.json. */
-export default function ProjectsSection({ no, projects }: Props) {
+export default function ProjectsSection({
+  no,
+  projects,
+  id = 'projects',
+  title = 'Projects',
+  description = '만들고 있는 것. 연구에서 나온 아이디어를 도구로 옮깁니다.',
+}: Props) {
   return (
-    <section id="projects" className="home-section site-container" aria-labelledby="projects-title">
-      <SectionHeading no={no} id="projects-title" title="Projects" count={projects.length}
-        description="만들고 있는 것. 연구에서 나온 아이디어를 도구로 옮깁니다." />
+    <section id={id} className="home-section site-container" aria-labelledby={`${id}-title`}>
+      <SectionHeading no={no} id={`${id}-title`} title={title} count={projects.length} description={description} />
       <ul className="work-grid">
         {projects.map((project, i) => (
           <li key={project.slug} data-reveal>

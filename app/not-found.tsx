@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { ButtonLink } from '@/components/Button'
+
+export const metadata: Metadata = { title: 'Page not found' }
 
 export default function NotFound() {
   return (
@@ -9,9 +12,10 @@ export default function NotFound() {
         <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
           주소가 바뀌었거나 삭제된 페이지입니다.
         </p>
-        <ButtonLink href="/" variant="solid" className="mt-6">
-          Home
-        </ButtonLink>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <ButtonLink href="/" variant="solid">Home</ButtonLink>
+          <ButtonLink href="/#publications">Publications</ButtonLink>
+        </div>
       </div>
     </main>
   )

@@ -3,13 +3,13 @@
 
 ![전체 전처리 단계 montage](/images/articles/mri-gallery-20260507/00_stage_montage.jpg)
 
-## 이 글을 읽는 방법
+# 이 글을 읽는 방법
 
 - **목적**: 모델 학습용 3D tensor를 만들기 전에 어떤 품질 문제가 생길 수 있는지 단계별로 확인한다.
 - **이미지 기준**: 모든 이미지는 `/images/articles/mri-gallery-20260507/` 아래의 JPG 파일을 사용한다.
 - **주의**: 아래 이미지는 한 subject의 QC 예시다. cohort 전체 품질을 보장하려면 ready manifest, 실패 사유, ROI voxel count distribution, site/scanner별 QC를 따로 봐야 한다.
 
-## 전체 흐름 한눈에 보기
+# 전체 흐름 한눈에 보기
 
 1. Native T1w input validation
 2. Canonical RAS orientation 정렬

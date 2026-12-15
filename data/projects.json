@@ -134,7 +134,8 @@
       }
     ],
     "links": {},
-    "featured": true
+    "featured": true,
+    "lab": true
   },
   {
     "id": 5,
@@ -175,6 +176,7 @@
       }
     ],
     "links": {},
-    "featured": true
+    "featured": true,
+    "lab": true
   }
 ]

@@ -6,7 +6,7 @@
 
 ![AD-relevant ROI montage](/images/articles/mri-gallery-20260507/ad_roi_masks/ad_relevant_roi_montage.jpg)
 
-## 이미지와 생성 기준
+# 이미지와 생성 기준
 
 원본 gallery에는 hippocampus ROI overlay가 포함되어 있었다. 이 글에서는 같은 gallery의 `aparc_DKT_on_hdbet_grid.nii.gz`와 `native_t1w_hdbet.nii.gz`를 이용해 AD 관련 구조별 overlay 이미지를 추가로 사용한다.
 

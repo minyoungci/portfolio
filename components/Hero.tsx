@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { profile } from '@/data/profile'
+import { papers } from '@/data/papers'
+import { awards } from '@/data/awards'
 import type { HomeSection } from '@/lib/sections'
 import LocalClock from '@/components/LocalClock'
 
@@ -8,26 +10,52 @@ interface HeroProps {
   index: (HomeSection & { count?: number })[]
 }
 
+/** "8 papers, 6 lead, award" — the evidence a reviewer looks for first, counted from the data. */
+function evidence() {
+  const published = papers.filter((p) => (p.status ?? 'published') === 'published')
+  const lead = published.filter((p) => p.role === 'first' || p.role === 'co-first').length
+  const award = awards[0]
+  return {
+    published: published.length,
+    lead,
+    // Non-breaking hyphen: a narrow screen must not wrap 'Co-Scientist' after 'Co-'.
+    award: award ? `${award.event.split(' — ')[0]} ${award.prize.split(' (')[0]}`.replace(/-/g, '\u2011') : null,
+  }
+}
+
 /**
  * The first screen. It is also what the monitor shows at the end of the opening, so it is laid
- * out in viewport units and reads the same at 16:9 and 16:10.
+ * out in viewport units and reads the same at 16:9 and 16:10. Who (name, role, credential) comes
+ * before what (lede) and proof (evidence), so a reviewer gets the answer in the first lines.
  */
 export default function Hero({ index }: HeroProps) {
   const [first, ...rest] = profile.name.split(' ')
   const github = profile.links.find((link) => link.label === 'GitHub')
+  const credential = [profile.position, profile.affiliation].filter(Boolean).join(' · ')
+  const proof = evidence()
 
   return (
     <section id="hero" className="hero" aria-labelledby="hero-name">
       <div className="hero-inner site-container">
         <div className="hero-copy">
-          <p className="kicker hero-reveal">{profile.tagline.split('/').map((s) => s.trim()).join(' · ')}</p>
-          <h1 id="hero-name" className="hero-name hero-reveal" style={{ '--d': '90ms' } as CSSProperties}>
+          <h1 id="hero-name" className="hero-name hero-reveal">
             <span>{first}</span>
             <span>{rest.join(' ')}<span className="hero-dot" aria-hidden="true">.</span></span>
           </h1>
+          <div className="hero-who hero-reveal" style={{ '--d': '110ms' } as CSSProperties}>
+            <p className="hero-role" lang="en">{profile.tagline}</p>
+            {credential && <p className="hero-credential" lang="en">{credential}</p>}
+          </div>
           <p className="hero-lede hero-reveal" style={{ '--d': '200ms' } as CSSProperties}>{profile.identity}</p>
-          <div className="hero-actions hero-reveal" style={{ '--d': '290ms' } as CSSProperties}>
-            <a href="#projects" className="btn btn-solid">Selected work <span aria-hidden="true">↓</span></a>
+          {proof.published > 0 && (
+            <a href="#publications" className="hero-evidence hero-reveal" style={{ '--d': '250ms' } as CSSProperties}>
+              동료평가 논문 <strong>{proof.published}편</strong>
+              {proof.lead > 0 && <> · 제1·공동제1저자 <strong>{proof.lead}편</strong></>}
+              {proof.award && <> · <strong>{proof.award}</strong></>}
+            </a>
+          )}
+          <div className="hero-actions hero-reveal" style={{ '--d': '300ms' } as CSSProperties}>
+            <a href="#publications" className="btn btn-solid">Publications <span aria-hidden="true">↓</span></a>
             {github && (
               <a href={github.href} target="_blank" rel="noopener noreferrer" className="btn">GitHub <span aria-hidden="true">↗</span></a>
             )}
@@ -48,13 +76,13 @@ export default function Hero({ index }: HeroProps) {
               </li>
             ))}
           </ol>
-          {profile.identityEn && <p className="hero-index-note">{profile.identityEn}</p>}
+          {profile.identityEn && <p className="hero-index-note" lang="en">{profile.identityEn}</p>}
         </nav>
       </div>
 
       <div className="hero-foot site-container hero-reveal" style={{ '--d': '380ms' } as CSSProperties}>
-        <p>{[profile.affiliation, profile.location].filter(Boolean).join(' — ')}</p>
-        <LocalClock label="Suwon" timeZone="Asia/Seoul" />
+        <p>{profile.location}</p>
+        <LocalClock label="Local time" timeZone="Asia/Seoul" />
       </div>
     </section>
   )

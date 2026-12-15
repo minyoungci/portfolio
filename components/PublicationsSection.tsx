@@ -1,17 +1,13 @@
 import Link from 'next/link'
 import type { Award, Paper } from '@/types'
+import { ROLE_LABEL, byYearThenLead, isLead } from '@/lib/papers'
 import SectionHeading from '@/components/SectionHeading'
+import Authors from '@/components/Authors'
 
 interface Props {
   no: number
   papers: Paper[]
   awards: Award[]
-}
-
-export const PAPER_ROLE: Record<string, string> = {
-  first: '제1저자',
-  'co-first': '공동제1저자',
-  contributing: '공저자',
 }
 
 /**
@@ -21,12 +17,11 @@ export const PAPER_ROLE: Record<string, string> = {
 export default function PublicationsSection({ no, papers, awards }: Props) {
   if (papers.length === 0 && awards.length === 0) return null
 
-  const byYear = (a: Paper, b: Paper) => b.year - a.year
-  const published = papers.filter((p) => (p.status ?? 'published') === 'published').sort(byYear)
-  const preprints = papers.filter((p) => p.status === 'preprint').sort(byYear)
-  const underReview = papers.filter((p) => p.status === 'under-review').sort(byYear)
+  const published = papers.filter((p) => (p.status ?? 'published') === 'published').sort(byYearThenLead)
+  const preprints = papers.filter((p) => p.status === 'preprint').sort(byYearThenLead)
+  const underReview = papers.filter((p) => p.status === 'under-review').sort(byYearThenLead)
   // 게재분 안에서만 센다. 심사 중 원고까지 합치면 "제1저자 N편"이 게재 실적처럼 읽힌다.
-  const lead = published.filter((p) => p.role === 'first' || p.role === 'co-first').length
+  const lead = published.filter(isLead).length
 
   const counts = [
     published.length > 0 &&
@@ -53,10 +48,10 @@ export default function PublicationsSection({ no, papers, awards }: Props) {
             <h3 className="award-title">{award.title}</h3>
             {award.titleEn && <p className="award-title-en">{award.titleEn}</p>}
             <dl className="award-facts">
-              <div><dt>대회</dt><dd>{award.event}</dd></div>
-              {award.organizer && <div><dt>주최·주관</dt><dd>{award.organizer}</dd></div>}
-              {award.team && <div><dt>팀</dt><dd>{award.team}</dd></div>}
-              {award.role && <div><dt>역할</dt><dd>{award.role}</dd></div>}
+              <div><dt>Event</dt><dd>{award.event}</dd></div>
+              {award.organizer && <div><dt>Organizer</dt><dd>{award.organizer}</dd></div>}
+              {award.team && <div><dt>Team</dt><dd>{award.team}</dd></div>}
+              {award.role && <div><dt>Role</dt><dd>{award.role}</dd></div>}
             </dl>
             {award.description && <p className="award-desc">{award.description}</p>}
           </div>
@@ -83,14 +78,15 @@ export default function PublicationsSection({ no, papers, awards }: Props) {
                 <Link href={`/papers/${paper.slug}`} className="pub-row">
                   <span className="pub-year">{paper.year}</span>
                   <span className="pub-main">
-                    <span className="pub-title">{paper.title}</span>
+                    <span className="pub-title" lang="en">{paper.title}</span>
                     {paper.titleKo && <span className="pub-title-ko">{paper.titleKo}</span>}
                     <span className="pub-venue">
-                      {[paper.authors, [paper.journal, paper.note].filter(Boolean).join(', ')].filter(Boolean).join(' — ')}
+                      {paper.authors && <><Authors authors={paper.authors} /> — </>}
+                      {[paper.journal, paper.note].filter(Boolean).join(', ')}
                     </span>
                   </span>
                   {paper.role && (
-                    <span className={`pub-role${paper.role === 'contributing' ? '' : ' is-lead'}`}>{PAPER_ROLE[paper.role] ?? paper.role}</span>
+                    <span className={`pub-role${paper.role === 'contributing' ? '' : ' is-lead'}`}>{ROLE_LABEL[paper.role] ?? paper.role}</span>
                   )}
                 </Link>
               </li>

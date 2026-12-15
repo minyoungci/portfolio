@@ -1,4 +1,5 @@
 import React from 'react'
+import { hasHangul } from '@/lib/site'
 
 interface Props {
   content: string
@@ -136,7 +137,7 @@ export default function MarkdownArticle({ content }: Props) {
         if (block.type === 'heading') {
           const id = block.text.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-|-$/g, '')
           if (block.level === 1) {
-            return <h2 id={id} key={index}>{renderInline(block.text)}</h2>
+            return <h2 id={id} key={index} className={hasHangul(block.text) ? 'has-hangul' : undefined}>{renderInline(block.text)}</h2>
           }
           if (block.level === 2) {
             return <h3 id={id} key={index}>{renderInline(block.text)}</h3>

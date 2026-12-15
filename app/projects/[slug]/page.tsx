@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { projects } from '@/data/projects'
+import { homeProjects, labProjects } from '@/lib/sections'
 import PageTransition from '@/components/PageTransition'
 import ProjectVideo from '@/components/ProjectVideo'
+import { hasHangul } from '@/lib/site'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -25,12 +27,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params
-  const currentIndex = projects.findIndex((p) => p.slug === slug)
-  const project = projects[currentIndex]
+  const project = projects.find((p) => p.slug === slug)
   if (!project) notFound()
 
-  const prev = projects[currentIndex - 1] ?? null
-  const next = projects[currentIndex + 1] ?? null
+  // Prev/next and the back link stay inside the project's own group: home projects or /lab.
+  const group = project.lab ? labProjects : homeProjects
+  const currentIndex = group.findIndex((p) => p.slug === slug)
+  const prev = group[currentIndex - 1] ?? null
+  const next = group[currentIndex + 1] ?? null
+  const back = project.lab ? { href: '/lab', label: 'Lab' } : { href: '/#projects', label: 'Projects' }
 
   const links = [
     { label: 'GitHub', href: project.links.github },
@@ -48,12 +53,12 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <PageTransition>
       <main className="detail-page min-h-screen">
-        <Link href="/#projects" className="detail-back">
-          ← Projects
+        <Link href={back.href} className="detail-back">
+          ← {back.label}
         </Link>
 
         <header className="mt-8">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{project.title}</h1>
+          <h1 className={`text-3xl font-semibold leading-tight tracking-tight sm:text-4xl${hasHangul(project.title) ? ' has-hangul' : ''}`}>{project.title}</h1>
           {project.subtitle && <p className="mt-3 text-[15px] leading-7 text-muted-foreground">{project.subtitle}</p>}
         </header>
 

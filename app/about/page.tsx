@@ -34,8 +34,8 @@ export default function AboutPage() {
 
           {profile.bioEn && profile.bioEn.length > 0 && (
             <div className="mt-8 border-t border-border pt-6">
-              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">In English</p>
-              <div className="mt-3 space-y-4 text-[14px] leading-7 text-muted-foreground">
+              <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">In English</h2>
+              <div className="mt-3 space-y-4 text-[14px] leading-7 text-muted-foreground" lang="en">
                 {profile.bioEn.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
@@ -46,6 +46,7 @@ export default function AboutPage() {
 
         {groups.length > 0 && (
           <div className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-10">
+            <h2 className="sr-only">Timeline</h2>
             <div className="grid gap-8 sm:grid-cols-2">
               {groups.map((group) => (
                 <TimelineGroup key={group.kind} {...group} />
@@ -55,7 +56,7 @@ export default function AboutPage() {
         )}
 
         <div className="mt-6 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Links</p>
+          <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Links</h2>
           <dl className="mt-3 divide-y divide-border">
             {profile.links.map((link) => (
               <div key={link.label} className="flex flex-wrap items-baseline justify-between gap-4 py-3 text-[14px]">

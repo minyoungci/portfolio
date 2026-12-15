@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import { posts } from '@/data/posts'
 import MarkdownArticle from '@/components/MarkdownArticle'
 import PageTransition from '@/components/PageTransition'
+import { hasHangul } from '@/lib/site'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -58,7 +59,7 @@ export default async function PostPage({ params }: Props) {
               {post.date}
               {post.tags.length > 0 && <span> · {post.tags.join(', ')}</span>}
             </p>
-            <h1 className="mt-4 text-[clamp(1.9rem,5vw,2.75rem)] font-semibold leading-[1.15] tracking-tight">
+            <h1 className={`mt-4 text-[clamp(1.9rem,5vw,2.75rem)] font-semibold leading-[1.15] tracking-tight${hasHangul(post.title) ? ' has-hangul' : ''}`}>
               {post.title}
             </h1>
             <p className="mt-5 text-[16px] leading-7 text-muted-foreground">{post.summary}</p>

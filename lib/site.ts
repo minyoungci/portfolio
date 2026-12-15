@@ -10,3 +10,6 @@ export const isOptimizableImage = (src: string) =>
   /^(\/(?!\/)|https:\/\/(images\.unsplash\.com|picsum\.photos|[a-z0-9-]+\.r2\.dev)\/)/.test(src)
 
 export const isVideoSrc = (src: string) => /\.(mp4|webm|mov)(\?|$)/i.test(src)
+
+/** Hangul in a heading means it must not be set in the serif (Fraunces has no Hangul; CLAUDE.md 3-3). */
+export const hasHangul = (text: string) => /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/.test(text)

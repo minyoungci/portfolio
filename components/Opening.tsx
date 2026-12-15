@@ -27,6 +27,10 @@ export default function Opening() {
   const finish = useCallback((fast = false) => {
     if (phaseRef.current === 'off') return
     try { localStorage.setItem(OPENING_STORAGE_KEY, String(Date.now())) } catch {}
+    // A forced replay (/?opening) must not stick: a reload or a shared link would replay it again.
+    if (/[?&]opening\b/.test(window.location.search)) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash)
+    }
     setPhase('reveal')
     // The overlay dissolves (blur + slight zoom) while the hero's own text rises in underneath,
     // so the video's last frame and the live layout never sit on top of each other crisply.
