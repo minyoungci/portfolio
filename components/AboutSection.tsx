@@ -4,10 +4,11 @@ import type { TimelineKind } from '@/types'
 import { ButtonLink } from '@/components/Button'
 import SectionHeading from '@/components/SectionHeading'
 
-export const KIND_ORDER: TimelineKind[] = ['career', 'education', 'award', 'scholarship', 'activity']
+export const KIND_ORDER: TimelineKind[] = ['career', 'education', 'grant', 'award', 'scholarship', 'activity']
 export const KIND_LABEL: Record<TimelineKind, string> = {
   career: 'Career',
   education: 'Education',
+  grant: 'Grants',
   award: 'Awards',
   scholarship: 'Scholarships',
   activity: 'Activities',

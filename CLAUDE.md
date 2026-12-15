@@ -50,7 +50,7 @@
 | 콘텐츠 | 파일 | 편집 | 반영되는 곳 |
 |--------|------|------|-------------|
 | 이름·태그라인·과정·소속·한 줄 정체성·bio·링크·Contact 문구 | `data/profile.json` | JSON | hero, About, `/about`, Contact, 상단 nav 워드마크, 페이지 제목·메타·OG |
-| 학력·경력·수상·장학·활동 | `data/timeline.json` | JSON | About(홈), `/about` |
+| 학력·경력·연구비·수상·장학·활동 | `data/timeline.json` | JSON | About(홈), `/about` |
 | 프로젝트 | `data/projects.json` | admin 또는 JSON | 홈 Projects(`lab: true`면 `/lab`), `/projects/[slug]` |
 | 글 | `data/posts.json` + `content/posts/<slug>.md` | JSON + md | 홈 Post 행(`cover`가 썸네일), `/posts/[slug]` |
 | 시각 작업 | `data/pieces.json` (+ 업로드) | admin 또는 JSON | `/lab`의 Piece 타일 + 라이트박스 |
@@ -67,7 +67,7 @@
 - `bio[]`: 국문 문단 배열. 3문단(지금 / 왜 / 어디로) 권장. 홈 About과 `/about`에 같은 전체가 나온다(요약본 없음). `bioEn[]`(선택)은 영문 bio로 `/about`의 "In English" 블록에만 표시.
 - `links[]`: `label`은 서로 다르게 한두 단어(칸이 좁아 `Scholar`처럼 짧게), `handle`이 화면 표기(raw URL 노출 금지), `mailto:` 외 링크는 새 탭.
 - `position`(예: `Integrated M.S.–Ph.D. student`)과 `affiliation`(예: `Department of MetaBioHealth, Sungkyunkwan University`): hero의 자격 줄에 `·`로 이어져 역할 바로 아래 나온다. 학교·학과가 첫 화면에서 보여야 하므로 하단 소문구에 두지 않는다. `location`: hero 하단(현재 시각 옆)과 `/about` 상단. `contactTitle`·`contactLine`: Contact 섹션.
-- 타임라인 `kind`: `career` · `education` · `award` · `scholarship` · `activity`. 같은 kind끼리 묶여 이 순서로 나오고(라벨 Career / Education / Awards / Scholarships / Activities, 정본은 `components/AboutSection.tsx`), **kind 안에서는 연도로 정렬하지 않으니 최신 항목을 배열 앞에** 둔다. `year`는 문자열(`"2022–2024"`, `"2025–"`, 이 길이를 넘기지 않는다). `org`·`description` 선택.
+- 타임라인 `kind`: `career` · `education` · `grant` · `award` · `scholarship` · `activity`. 같은 kind끼리 묶여 이 순서로 나오고(라벨 Career / Education / Grants / Awards / Scholarships / Activities, 정본은 `components/AboutSection.tsx`), **kind 안에서는 연도로 정렬하지 않으니 최신 항목을 배열 앞에** 둔다. `year`는 문자열(`"2022–2024"`, `"2025–"`, 이 길이를 넘기지 않는다). `org`·`description` 선택.
 
 ### 2-3. 프로젝트 추가 (`projects.json`)
 

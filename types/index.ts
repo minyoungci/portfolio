@@ -126,7 +126,7 @@ export interface Profile {
   links: ProfileLink[];
 }
 
-export type TimelineKind = 'career' | 'education' | 'award' | 'scholarship' | 'activity';
+export type TimelineKind = 'career' | 'education' | 'grant' | 'award' | 'scholarship' | 'activity';
 
 export interface TimelineEntry {
   year: string;          // "2024–", "2022–2024"
