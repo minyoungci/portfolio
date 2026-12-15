@@ -2,7 +2,7 @@
 
 퍼스널 브랜딩·아카이브용 포트폴리오 사이트. 영문 골격(섹션명·메타·라벨) + 국문 본문.
 이 문서의 독자는 둘이다. **포트폴리오 매니저**(콘텐츠를 넣는 사람)는 1·2절, **개발자**(코드를 바꾸는 사람)는 1·3절을 본다.
-사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-12-11, "밤의 연구실" 리디자인 반영)
+사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-12-15, 연구자 포트폴리오 정돈 — 근거 우선 순서, `/lab` 분리 반영)
 
 ---
 
@@ -35,9 +35,10 @@
 ### 1-3. 홈 구조 (한 번만 이해하면 되는 규칙)
 
 - 첫 방문(데스크톱)에는 **오프닝**이 먼저 나온다: 밤의 연구실 책상 → 클릭·스크롤·Enter → 모니터 안으로 들어가며 홈 첫 화면으로 이어진다. 7일 안에 다시 오면, 화면이 작거나(900×520 미만) 모션 줄이기·데이터 절약이 켜져 있거나, `#섹션` 주소로 들어오면 건너뛴다. Skip·Esc로 언제든 끝나고, 푸터의 `Replay opening`(`/?opening`)으로 다시 볼 수 있다. 자세한 건 3-9.
-- 홈 첫 화면(HERO): 이름(세리프) + 한 줄 정체성 + 버튼, 오른쪽에 섹션 목차(Index, 항목 수), 아래에 소속과 수원 현재 시각. **이 화면이 영상 속 모니터에 그대로 비친다.** 히어로를 크게 바꾸면 오프닝을 다시 렌더해야 이어짐이 맞는다(3-9).
-- 섹션 순서: Projects → Post → Research → Publications & Awards → Piece → About → Contact. 각 섹션 머리는 번호(01…) + 세리프 제목 + 오른쪽 한 줄 설명. Projects는 2열 카드, Post는 날짜·제목·요약·태그 행, Research는 펼치는 행, Publications는 수상 카드 + 상태별(게재 / 심사 중 / 프리프린트) 연도순 목록, Piece는 3열 타일 + 라이트박스.
-- **표시 여부·nav·번호의 정본은 `lib/sections.ts`의 `ORDER`.** 데이터가 빈 섹션(Projects·Post·Research·Publications·Piece)은 페이지·nav·목차에서 함께 사라지고 번호가 당겨진다. About·Contact는 항상 보인다.
+- 홈 첫 화면(HERO): 이름(세리프) → 역할(`tagline`) + 자격 줄(`position · affiliation`) → 한 줄 정체성(국문) → 근거 줄(게재 논문 수·제1/공동제1저자 수·수상. `papers.json`·`awards.json`에서 계산하고 Publications로 연결) → 버튼. 오른쪽에 섹션 목차(Index, 항목 수), 아래에 지역과 현재 시각. **이 화면이 영상 속 모니터에 그대로 비친다.** 히어로를 크게 바꾸면 오프닝을 다시 렌더해야 이어짐이 맞는다(3-9). 2026-12-15에 자격·근거 줄을 넣고 이름 위 라벨을 뺐으므로 영상 속 모니터는 아직 예전 히어로다(다시 렌더하기 전까지는 마지막 페이드가 덮는다).
+- 섹션 순서: Publications & Awards → Projects → Research → Post → About → Contact. **근거(논문·수상)를 히어로 바로 뒤에 둔다.** 각 섹션 머리는 번호(01…) + 세리프 제목 + 오른쪽 한 줄 설명. Publications는 수상 카드 + 상태별(Published / Under review / Preprints) 목록(연도 내림차순, 같은 해 안에서는 제1·공동제1저자 먼저, 저자 목록에서 본인 이름 굵게), Projects는 2열 카드, Research는 펼치는 행, Post는 날짜·제목·요약·태그 행.
+- **`/lab`**: 연구 밖의 작업. `projects.json`에서 `lab: true`인 프로젝트(개인 도구)와 Piece(3열 타일 + 라이트박스)가 여기 있고 홈·nav·목차에는 없다. 푸터의 `Lab` 링크로만 들어간다. 이 프로젝트들의 상세 페이지는 "← Lab"으로 돌아가고 이전/다음도 lab 안에서만 움직인다.
+- **표시 여부·nav·번호의 정본은 `lib/sections.ts`의 `ORDER`.** 데이터가 빈 섹션(Publications·Projects·Research·Post)은 페이지·nav·목차에서 함께 사라지고 번호가 당겨진다. About·Contact는 항상 보인다.
 - 항목 순서는 각 JSON 배열의 순서(논문만 상태별로 묶은 뒤 연도 내림차순). 썸네일 없는 프로젝트는 번호·분류·제목이 적힌 "인덱스 카드"로 나온다. `id`·`featured`는 화면에 쓰지 않는다.
 
 ---
@@ -48,11 +49,11 @@
 
 | 콘텐츠 | 파일 | 편집 | 반영되는 곳 |
 |--------|------|------|-------------|
-| 이름·태그라인·한 줄 정체성·bio·소속·링크·Contact 문구 | `data/profile.json` | JSON | hero, About, `/about`, Contact, 상단 nav 워드마크, 페이지 제목·메타·OG |
+| 이름·태그라인·과정·소속·한 줄 정체성·bio·링크·Contact 문구 | `data/profile.json` | JSON | hero, About, `/about`, Contact, 상단 nav 워드마크, 페이지 제목·메타·OG |
 | 학력·경력·수상·장학·활동 | `data/timeline.json` | JSON | About(홈), `/about` |
-| 프로젝트 | `data/projects.json` | admin 또는 JSON | Projects 선반, `/projects/[slug]` |
-| 글 | `data/posts.json` + `content/posts/<slug>.md` | JSON + md | Post 선반(`cover`가 카드 이미지), `/posts/[slug]` |
-| 시각 작업 | `data/pieces.json` (+ 업로드) | admin 또는 JSON | Piece 선반 + 라이트박스 |
+| 프로젝트 | `data/projects.json` | admin 또는 JSON | 홈 Projects(`lab: true`면 `/lab`), `/projects/[slug]` |
+| 글 | `data/posts.json` + `content/posts/<slug>.md` | JSON + md | 홈 Post 행(`cover`가 썸네일), `/posts/[slug]` |
+| 시각 작업 | `data/pieces.json` (+ 업로드) | admin 또는 JSON | `/lab`의 Piece 타일 + 라이트박스 |
 | 연구 | `data/research.json` | admin 또는 JSON | Research 카드 (비면 숨김) |
 | 논문 · 수상 | `data/papers.json`, `data/awards.json` | papers는 admin 또는 JSON, awards는 JSON만 | Publications & Awards 섹션 (둘 다 비면 숨김) |
 
@@ -61,27 +62,27 @@
 ### 2-2. 프로필 · 타임라인 (`profile.json`, `timeline.json`)
 
 - `identity`: 직함이 아니라 하는 일. 10~15 단어(국문). `identityEn`은 보조 문장이면서 **검색·공유 미리보기 설명(meta/OG description)** 으로도 쓰인다. 비우면 화면에서 숨고 메타는 `identity`로 대체된다.
-- `tagline`: hero 상단 라벨, 모든 페이지 `<title>`(`이름 — tagline`), OG 이미지. `name`이 hero 제목과 nav 워드마크에 그대로 쓰인다. `nameLines`는 OG 이미지 줄바꿈에만 쓰인다.
+- `tagline`: 역할 한 줄(지금 "Medical AI Researcher — Brain MRI · Epidemiology"). hero 이름 바로 아래, 기본 `<title>`(`이름, tagline`), OG 이미지, `/about` 상단. `name`이 hero 제목과 nav 워드마크에 그대로 쓰인다. `nameLines`는 OG 이미지 줄바꿈에만 쓰인다.
 - **OG 이미지(`app/opengraph-image.tsx`)는 내장 라틴 폰트만 쓴다.** `tagline`·`nameLines`·`email`에 한글을 넣지 않는다. 한글 이름은 `nameKo`(`/about`에만 표시).
 - `bio[]`: 국문 문단 배열. 3문단(지금 / 왜 / 어디로) 권장. 홈 About과 `/about`에 같은 전체가 나온다(요약본 없음). `bioEn[]`(선택)은 영문 bio로 `/about`의 "In English" 블록에만 표시.
 - `links[]`: `label`은 서로 다르게 한두 단어(칸이 좁아 `Scholar`처럼 짧게), `handle`이 화면 표기(raw URL 노출 금지), `mailto:` 외 링크는 새 탭.
-- `affiliation`·`location`: hero와 `/about` 상단에 `·`로 이어진 소문구로. `contactTitle`·`contactLine`: Contact 섹션.
+- `position`(예: `Integrated M.S.–Ph.D. student`)과 `affiliation`(예: `Department of MetaBioHealth, Sungkyunkwan University`): hero의 자격 줄에 `·`로 이어져 역할 바로 아래 나온다. 학교·학과가 첫 화면에서 보여야 하므로 하단 소문구에 두지 않는다. `location`: hero 하단(현재 시각 옆)과 `/about` 상단. `contactTitle`·`contactLine`: Contact 섹션.
 - 타임라인 `kind`: `career` · `education` · `award` · `scholarship` · `activity`. 같은 kind끼리 묶여 이 순서로 나오고(라벨 Career / Education / Awards / Scholarships / Activities, 정본은 `components/AboutSection.tsx`), **kind 안에서는 연도로 정렬하지 않으니 최신 항목을 배열 앞에** 둔다. `year`는 문자열(`"2022–2024"`, `"2025–"`, 이 길이를 넘기지 않는다). `org`·`description` 선택.
 
 ### 2-3. 프로젝트 추가 (`projects.json`)
 
-1. admin → Projects → `+ New`. 제목, 한 줄(subtitle), 연도(숫자, 비우면 0이 저장되니 항상 채운다), 카테고리(쉼표 구분), 스택(쉼표 구분), 설명, 썸네일, 링크(GitHub/Demo/Paper), featured.
+1. admin → Projects → `+ New`. 제목, 한 줄(subtitle), 연도(숫자, 비우면 0이 저장되니 항상 채운다), 카테고리(쉼표 구분), 스택(쉼표 구분), 설명, 썸네일, 링크(GitHub/Demo/Paper), featured. 연구와 무관한 개인 도구는 JSON에서 `"lab": true`를 넣어 `/lab`으로 보낸다(admin 폼에는 없지만 저장할 때 보존된다).
 2. **slug는 최초 저장 때 제목에서 만들어지며 영문 소문자·숫자·하이픈만 남는다.** 한글 제목만 쓰면 slug가 비거나(`한글제목` → `""`) 하이픈만 남아(`한글 제목` → `-`) 링크가 깨지고 다른 항목과 겹친다. 영문 제목을 쓰거나 저장 후 JSON에서 `slug`를 직접 넣는다. 한 번 정해진 slug는 이후 admin 저장에서도 유지된다(제목을 바꿔도 URL이 안 끊긴다).
 3. 썸네일: admin의 `파일 선택`으로 올린다. 이미지는 `public/uploads/`(경로 `/uploads/...`), 영상(mp4/webm/mov)은 R2로 올라가 URL이 들어간다. 직접 URL을 넣을 때 외부 이미지는 `next.config.ts`의 `images.remotePatterns`에 있는 호스트(unsplash, picsum, `*.r2.dev`)만 된다. 그 밖의 호스트는 페이지가 죽는다.
-4. 같은 썸네일이 선반 카드에서는 1:1, 상세 상단에서는 4:3으로 잘린다. **핵심을 중앙 정사각 안에** 두면 둘 다 안전하다. 썸네일이 없으면 카테고리 + 제목이 적힌 카드가 대신 나온다.
-5. `description`은 마크다운이 아니라 **줄바꿈이 유지되는 일반 텍스트**. `category[0]`이 카드의 대표 분류이고 상세에서는 전체가 쉼표로 이어진다. `subtitle`은 선반 캡션과 상세 페이지 meta description에 쓰이니 한 문장으로. `featured`는 아직 화면에 쓰이지 않는다.
+4. 썸네일은 홈 카드와 상세 상단 모두 16:10으로 잘린다. 가로형을 쓰고 핵심을 가운데 둔다. 썸네일이 없으면 번호·분류·제목이 적힌 인덱스 카드가 대신 나온다.
+5. `description`은 마크다운이 아니라 **줄바꿈이 유지되는 일반 텍스트**. `category[0]`이 카드의 대표 분류이고 상세에서는 전체가 쉼표로 이어진다. `subtitle`은 카드 캡션과 상세 페이지 meta description에 쓰이니 한 문장으로. `featured`는 아직 화면에 쓰이지 않는다.
 6. `images[]`는 상세 페이지 맨 아래 **Screens 갤러리**로 나온다. 원소는 `{ "src": "/images/projects/<슬러그>/x.png", "caption": "..." }` 꼴이고 `caption`은 선택이다(이미지 아래 12px 회색 글씨). 파일은 `public/images/projects/<슬러그>/`에 넣는다 — admin 업로드(`public/uploads/`)와 달리 손으로 커밋하는 자리다. 본문 폭(672px)에 꽉 차게 나오니 가로형을 쓰고, `next/image`가 알아서 줄여 서빙한다(1280px PNG 800KB → 약 70KB).
 
 ### 2-4. 글(Post) 추가 (`posts.json` + `content/posts/*.md`)
 
 1. `content/posts/<slug>.md`를 쓴다. slug는 자동 생성이 없다. 영문 소문자·숫자·하이픈으로 직접 정하고 **md 파일명과 대소문자까지 똑같이** 맞춘다(Vercel은 Linux라 구분한다). md만 있으면 목록에 안 뜨고, JSON만 있으면 상세가 404다.
 2. 이미지는 `public/images/articles/<폴더>/`에 넣고 `/images/articles/...`로 참조한다. 본문 이미지는 본문 폭(최대 760px)에 꽉 차고 높이 제한이 없으니 가로형(폭 1500px 안팎)을 쓴다.
-3. `data/posts.json`에 메타를 추가한다: `id`(고유 숫자), `slug`, `title`, `date`(`YYYY-MM-DD`), `summary`(상세 헤더와 meta description에 쓰임, 한 문장), `tags[]`(`tags[0]`이 선반 캡션의 대표 태그), `cover`(선택, 이미지만. 선반 카드와 상세 상단에 표시되고 없으면 제목 카드). `content`는 빈 문자열로 둔다(본문은 md에서 읽는다).
+3. `data/posts.json`에 메타를 추가한다: `id`(고유 숫자), `slug`, `title`, `date`(`YYYY-MM-DD`), `summary`(상세 헤더와 meta description에 쓰임, 한 문장), `tags[]`(`tags[0]`이 목록 행의 대표 태그), `cover`(선택, 이미지만. 목록 썸네일과 상세 상단에 표시되고 없으면 제목 카드). `content`는 빈 문자열로 둔다(본문은 md에서 읽는다).
 4. 렌더러는 자체 파서(`components/MarkdownArticle.tsx`)라 **지원 문법이 제한적**이다.
    - 제목: `#` → 대제목(h2, 상단 괘선), `##` → 소제목(h3), `###` → 라벨(h4). `####` 이상은 글자 그대로 보인다. 글 제목은 `posts.json`의 `title`이 h1로 나오므로 md 첫 줄에 다시 쓰지 않는다.
    - 블록: 문단, `> 인용`, `- 목록`, `1. 번호 목록`(`1)`도 가능), `---` 구분선, 한 줄 단독 `![캡션](src)`(alt가 캡션).
@@ -93,13 +94,13 @@
 
 - admin → Piece → `+ New`: **이미지/영상 URL과 프롬프트가 둘 다 있어야 저장**된다(없으면 저장 버튼 비활성). `파일 선택`으로 이미지(→ `public/uploads/`)나 영상(→ R2)을 올리면 URL이 자동으로 채워진다. 제목 선택, 날짜는 `YYYY-MM`(검증 없음, 이번 달이 기본).
 - 영상은 주소가 `.mp4`/`.webm`/`.mov`로 끝날 때만 영상으로 재생된다. 확장자가 없는 주소는 이미지로 취급돼 깨진다.
-- 모든 피스가 Piece 선반에 오르고, 가운데 카드를 누르면 라이트박스에서 원본과 프롬프트를 본다. `featured`는 현재 쓰이지 않는다(admin 저장 시 기존 값은 보존).
+- 모든 피스가 `/lab`의 Piece 타일에 오르고, 누르면 라이트박스에서 원본과 프롬프트를 본다. `featured`는 현재 쓰이지 않는다(admin 저장 시 기존 값은 보존).
 
 ### 2-6. Publications & Awards · Research 추가 (`papers.json`, `awards.json`, `research.json`)
 
-- Papers: admin → Papers → `+ New`. `authors`는 한 줄 문자열(예: `Kim M., Lee S.`), `journal`, `year`(숫자), `abstract`(선택), 링크 arXiv/PDF/DOI(선택). 목록에는 제목과 `authors · journal, note`가 보이고 abstract·링크는 클릭해 펼친다(한 번에 하나).
-- 논문의 선택 필드는 JSON으로만 넣는다(admin 폼에 없다): `titleKo`(국문 병기), `status`(`published` 기본 · `preprint` · `under-review`), `role`(`first` · `co-first` · `contributing` — 앞 둘만 진한 배지), `note`(권·호·쪽 또는 투고일). `under-review`는 **Under review** 묶음으로 따로 내려가고, 머리말 카운트의 "제1·공동제1저자"는 **게재분만** 센다.
-- 논문 카드의 썸네일은 `thumbnail`(`/images/papers/<slug>.jpg`) — 논문 첫 면을 정사각으로 구운 것이다. 카드가 1:1로 잘리므로 **페이지 위쪽만** 잘라야 제목·저자·학술지 머리말이 남는다. 원본 PDF에서 만들 때는 첫 장이 교정 안내지인 경우가 있으니 제목이 실제로 있는 면을 골라야 한다(실제로 한 건이 그랬다). 없으면 기여 배지 + 제목의 타이포 카드로 대체된다.
+- Papers: admin → Papers → `+ New`. `authors`는 한 줄 문자열(예: `Kim M., Lee S.`), `journal`, `year`(숫자), `abstract`(선택), 링크 arXiv/PDF/DOI(선택). 목록에는 제목·국문 병기·`authors — journal, note`가 보이고(본인 이름은 `profile.name`과 정확히 같을 때 굵게), 누르면 `/papers/[slug]`로 간다.
+- 논문의 선택 필드는 JSON으로만 넣는다(admin 폼에 없다): `titleKo`(국문 병기), `status`(`published` 기본 · `preprint` · `under-review`), `role`(`first` · `co-first` · `contributing` → 배지 First author / Co-first author / Co-author, 앞 둘만 강조. 동등기여 제1저자는 저자 순서가 1번이어도 `co-first`), `note`(권·호·쪽 또는 투고일). `under-review`는 **Under review** 묶음으로 따로 내려가고, 머리말 카운트의 "제1·공동제1저자"는 **게재분만** 센다.
+- 논문 첫 면 캡처는 쓰지 않는다(2026-12-15 삭제). 출판사 지면에는 공저자 이메일·전화번호가 찍혀 있다. 근거는 DOI 링크로 둔다.
 - 논문마다 `slug`가 필요하다(`/papers/[slug]`). admin으로 추가하면 제목에서 영문 소문자·숫자·하이픈만 남겨 만들고, 한글만 있는 제목이면 `paper-<id>`로 대체된다. 한 번 정해진 slug는 이후 저장에서도 유지된다.
 - Awards: `data/awards.json`을 직접 편집한다(admin 탭 없음). `title`(과제명) `titleEn` `event`(대회) `organizer` `year` `prize`(상격) `team` `role` `description` `metrics[]`(`label`·`value`·`note` — 2열 격자 숫자 카드). Awards가 섹션 맨 위에 온다.
 - 이 섹션은 About 타임라인의 `award` 항목과 별개다. 타임라인은 한 줄 CV 요약, 이 섹션이 상세 기록이다.
@@ -140,6 +141,7 @@ app/
   layout.tsx             폰트(next/font/local), 메타, 오프닝 부트 스크립트(<head> 인라인), Navigation
   page.tsx               홈 조립: Opening + Hero + 섹션들. 번호·표시 여부는 lib/sections.ts, 렌더 순서는 이 파일의 JSX 순서
   about/page.tsx         프로필 상세 (profile + timeline, AboutSection의 groupTimeline 재사용)
+  lab/page.tsx           연구 밖의 작업: lab 프로젝트(Tools) + Piece. 푸터 링크로만 들어온다
   projects/[slug]/       프로젝트 상세. 썸네일은 이미지/영상 분기
   posts/[slug]/          아티클. 본문은 fs로 content/posts/*.md 읽음
   papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl, 핵심 결과, DOI, 이전/다음
@@ -157,7 +159,7 @@ components/
   Opening(방 오프닝), Navigation, LocalClock, PieceShelf(타일 + 라이트박스), ResearchSection, RevealObserver,
   CopyButton, ProjectVideo, ImageUploadButton, app/admin/*(page.tsx 제외)                                   ← 'use client'
 data/        *.json + 래퍼 .ts. export 이름: projects · posts · pieces · papers · awards · researchItems(← research 아님) · profile · timeline
-lib/         sections.ts(섹션 정본) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
+lib/         sections.ts(섹션 정본, homeProjects·labProjects) papers.ts(논문 라벨·정렬) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정·hasHangul) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
 types/index.ts   모든 데이터 타입 (Project Post Piece Paper ResearchItem Profile TimelineEntry)
 content/posts/   글 본문 md          public/uploads/  admin 업로드 이미지
 public/images/articles/  글 이미지          public/images/projects/<슬러그>/  프로젝트 화면 캡처(Screens 갤러리)
@@ -165,7 +167,7 @@ public/opening/  오프닝 영상(1920·1280 intro/enter mp4)과 정지 화면(f
 tools/opening/   오프닝을 만드는 Blender 장면 스크립트·인코더·렌더 배치 (3-9)
 ```
 
-이름이 층마다 다르니 그대로 따른다: 섹션 id·앵커는 `about` `projects` `post` `piece` `research` `publications` `contact`(Post·Piece 단수), nav 라벨은 `Publications`인데 섹션 제목은 `Publications & Awards`, admin API `type`은 `projects` `papers` `research` `pieces`.
+이름이 층마다 다르니 그대로 따른다: 홈 섹션 id·앵커는 `publications` `projects` `research` `post` `about` `contact`(Post 단수), `/lab`의 섹션 id는 `tools` `piece`, nav 라벨은 `Publications`인데 섹션 제목은 `Publications & Awards`, admin API `type`은 `projects` `papers` `research` `pieces`.
 
 ### 3-2. 데이터 흐름
 
@@ -180,9 +182,9 @@ tools/opening/   오프닝을 만드는 Blender 장면 스크립트·인코더·
 
 - 컨셉: 밤의 연구실 책상, 그 위 모니터에 켜진 화면. 사이트는 그 화면이다. 따뜻한 검정 바탕, 종이색 글자, **스탠드 불빛 호박색(`--accent`) 하나**가 강조색. 달빛 파랑(`--moon`)은 상태 점(현재 시각, ongoing)에만.
 - 토큰(`app/globals.css` `:root` → `@theme inline`): `--background --foreground --card --muted --muted-foreground --faint --border --border-strong --accent --moon --ring --shadow-card` → `bg-background` `text-foreground` `bg-card` `text-muted-foreground` `text-faint` `border-border` 등. **사이트 UI에서 색은 이 토큰만 쓴다**(admin 화면은 예외). 다크 하나라 라이트 세트는 없다.
-- 타이포: 이름·섹션 제목·큰 문장은 Fraunces(`font-serif`, 얇은 330 안팎, 강조는 이탤릭). 항목 제목·본문은 Inter/Pretendard(`font-sans`, 제목 540~560). 번호·날짜·라벨·메타는 JetBrains Mono(`font-mono`, 11~12px, 대문자 라벨은 자간 0.06~0.14em). **한글은 세리프 자리에서도 Pretendard로 떨어진다** — 한글 제목(글·수상명)은 세리프 클래스를 쓰지 않는다.
+- 타이포: 이름·섹션 제목·큰 문장은 Fraunces(`font-serif`, 얇은 330 안팎, 강조는 이탤릭). 항목 제목·본문은 Inter/Pretendard(`font-sans`, 제목 540~560). 번호·날짜·라벨·메타는 JetBrains Mono(`font-mono`, 11~12px, 대문자 라벨은 자간 0.06~0.14em). **한글은 세리프 자리에서도 Pretendard로 떨어진다** — 한글 제목(글·수상명)은 세리프 클래스를 쓰지 않는다. 데이터에서 오는 제목(상세 h1, 글의 `#` 대제목)은 `lib/site.ts`의 `hasHangul()`로 `.has-hangul`을 붙여 산세리프로 바꾼다. 화면 라벨(배지·dt·그룹명)은 영문으로 쓴다.
 - 레이아웃: 컨테이너 `.site-container` = 최대 1320px, 좌우 여백 `--gutter`. 섹션 머리 `.section-head`(번호 · 제목 · 설명 3열, 위 괘선). 목록형 섹션은 7.5rem 날짜/연도 열 + 본문 열의 행. 카드는 모서리 10~14px, 괘선은 `inset box-shadow 1px var(--border)`.
-- 컴포넌트 클래스는 전부 `globals.css`의 `@layer components`에 있다(`.hero-*` `.work-*` `.note-*` `.pub-*` `.award*` `.piece-*` `.timeline-*` `.contact*`). Tailwind 유틸은 상세 페이지·admin처럼 국소적인 곳에 쓴다.
+- 컴포넌트 클래스는 전부 `globals.css`의 `@layer components`에 있다(`.hero-*` `.work-*` `.note-*` `.pub-*` `.award*` `.piece-*` `.lab-*` `.timeline-*` `.contact*`). Tailwind 유틸은 상세 페이지·admin처럼 국소적인 곳에 쓴다.
 - 버튼: `components/Button.tsx`의 `Button`/`ButtonLink`(`variant`: 기본 테두리 · `solid` 종이색 · `quiet` 글자만). hover는 호박색.
 - 모션: 오프닝(3-9), 섹션 스크롤 등장(`[data-reveal]` + `RevealObserver`, JS 전에는 숨기지 않음), 카드 이미지 hover 확대(1s), 페이지 페이드(`.page-enter`), 아코디언 CSS grid. **전부 `prefers-reduced-motion`을 존중한다.** 새 모션도 같은 규칙.
 - **진입 애니메이션에 `animation-fill-mode: both`를 쓰지 않는다.** transform 키프레임이 남으면 그 요소가 `position: fixed` 자손(라이트박스)의 containing block이 된다. `backwards`를 쓴다.
