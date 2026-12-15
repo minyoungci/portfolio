@@ -81,19 +81,25 @@
   {
     "id": 3,
     "slug": "brain-mri-foundation-model",
-    "title": "Brain MRI Foundation Model",
-    "subtitle": "대규모 뇌 MRI 데이터로 파운데이션 모델을 만들고 여러 brain task에 적용하는 연구",
+    "title": "Brain MRI Foundation Models & Morphometry",
+    "subtitle": "뇌 MRI 파운데이션 모델이 무엇을 배우는지 따지고, 스캐너가 바뀌어도 흔들리지 않는 위축 측정을 만드는 연구",
     "year": 2026,
     "category": [
       "Medical AI",
       "Brain MRI"
     ],
     "stack": [],
-    "description": "대규모 뇌 MRI 데이터로 파운데이션 모델을 학습하고, 이를 여러 뇌 관련 과제(brain task)에 적용하는 연구입니다.\n\n연구의 바탕이 되는 T1w MRI 전처리 파이프라인과 알츠하이머 ROI 해석에 관한 정리는 Post 섹션의 글에서 볼 수 있습니다.",
+    "description": "대규모 뇌 MRI로 인코더를 사전학습하고, 그 인코더가 실제로 무엇을 배웠는지 대조군으로 검증하고, 종단 MRI에서 촬영 조건 변화와 실제 위축을 분리하는 연구 묶음입니다. 지금 심사 중인 원고 4편이 여기서 나왔습니다.\n\n· 사전학습 — 같은 검사의 다른 시퀀스를 정합 없이 함께 읽는 마스크 영상 모델링 (학회 이중맹검 심사 중)\n· 귀속 — 공개 3D 뇌 MRI 인코더의 공간 대응 가운데 사전학습에 특이적인 몫을 무작위 인코더와 대조군으로 가려내기 (NeuroImage 심사 중)\n· 형태계측 — 스캐너·프로토콜 변화와 생물학적 위축을 두 변형장으로 나누는 종단 정합 (Computerized Medical Imaging and Graphics 심사 중)\n· 적응 — 사전학습 인코더의 적응 설정을 LLM 연구 에이전트가 고르는 과정의 평가 (학회 이중맹검 심사 중)\n\n진행 중인 연구로, 백질 고신호(WMH) 분할 파이프라인 세 가지와 성인 2,147명(국내 코호트 2곳, ADNI)으로 WMH 위치 지수의 재현성과 파이프라인 간 일치도를 보고 있습니다.\n\n각 원고의 문제·방법·결과와 그림은 아래 Publications의 원고 페이지에, 연구의 바탕이 되는 T1w 전처리와 알츠하이머 ROI 정리는 Writing의 글에 있습니다.",
     "thumbnail": "",
     "images": [],
     "links": {},
     "featured": true,
+    "relatedPapers": [
+      "chronodismorph-longitudinal-morphometry",
+      "spatial-correspondence-brain-mri-encoders",
+      "cross-sequence-pretraining-brain-mri",
+      "research-agent-experiment-selection"
+    ],
     "relatedPosts": [
       "alzheimer-mri-roi-mask-visual-guide",
       "t1w-mri-preprocessing-pipeline-guide"

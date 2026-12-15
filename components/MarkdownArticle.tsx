@@ -3,6 +3,8 @@ import { hasHangul } from '@/lib/site'
 
 interface Props {
   content: string
+  /** Wrap each figure in a link to the full-size file (dense paper figures). */
+  zoomImages?: boolean
 }
 
 type Block =
@@ -128,7 +130,7 @@ function parseMarkdown(content: string): Block[] {
   return blocks
 }
 
-export default function MarkdownArticle({ content }: Props) {
+export default function MarkdownArticle({ content, zoomImages = false }: Props) {
   const blocks = parseMarkdown(content)
 
   return (
@@ -164,8 +166,15 @@ export default function MarkdownArticle({ content }: Props) {
         if (block.type === 'image') {
           return (
             <figure key={index}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- 본문 이미지는 크기를 미리 알 수 없어 <img> 사용 */}
-              <img src={block.src} alt={block.alt} loading="lazy" />
+              {zoomImages ? (
+                <a href={block.src} target="_blank" rel="noopener noreferrer" className="figure-zoom" aria-label="원본 크기로 보기 (새 탭)">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- 본문 이미지는 크기를 미리 알 수 없어 <img> 사용 */}
+                  <img src={block.src} alt={block.alt} loading="lazy" />
+                </a>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- 본문 이미지는 크기를 미리 알 수 없어 <img> 사용
+                <img src={block.src} alt={block.alt} loading="lazy" />
+              )}
               {block.alt && <figcaption>{block.alt}</figcaption>}
             </figure>
           )

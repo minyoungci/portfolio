@@ -2,7 +2,7 @@
 
 퍼스널 브랜딩·아카이브용 포트폴리오 사이트. 영문 골격(섹션명·메타·라벨) + 국문 본문.
 이 문서의 독자는 둘이다. **포트폴리오 매니저**(콘텐츠를 넣는 사람)는 1·2절, **개발자**(코드를 바꾸는 사람)는 1·3절을 본다.
-사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-12-15, 연구자 포트폴리오 정돈 — 근거 우선 순서, `/lab` 분리 반영)
+사실이 코드와 어긋나면 코드가 정본이고, 이 문서를 고친다. (마지막 대조: 2026-12-15, 심사 중 원고 4편과 논문 연구 노트(`content/papers/`) 반영)
 
 ---
 
@@ -55,7 +55,7 @@
 | 글 | `data/posts.json` + `content/posts/<slug>.md` | JSON + md | 홈 Post 행(`cover`가 썸네일), `/posts/[slug]` |
 | 시각 작업 | `data/pieces.json` (+ 업로드) | admin 또는 JSON | `/lab`의 Piece 타일 + 라이트박스 |
 | 연구 | `data/research.json` | admin 또는 JSON | Research 카드 (비면 숨김) |
-| 논문 · 수상 | `data/papers.json`, `data/awards.json` | papers는 admin 또는 JSON, awards는 JSON만 | Publications & Awards 섹션 (둘 다 비면 숨김) |
+| 논문 · 수상 | `data/papers.json`, `data/awards.json` (+ 선택: `content/papers/<slug>.md`) | papers는 admin 또는 JSON, awards는 JSON만, 연구 노트는 md | Publications & Awards 섹션 (둘 다 비면 숨김), `/papers/[slug]` |
 
 필드 정의의 정본은 `types/index.ts`. JSON에 필드를 추가할 때는 타입부터 고친다.
 
@@ -76,7 +76,7 @@
 3. 썸네일: admin의 `파일 선택`으로 올린다. 이미지는 `public/uploads/`(경로 `/uploads/...`), 영상(mp4/webm/mov)은 R2로 올라가 URL이 들어간다. 직접 URL을 넣을 때 외부 이미지는 `next.config.ts`의 `images.remotePatterns`에 있는 호스트(unsplash, picsum, `*.r2.dev`)만 된다. 그 밖의 호스트는 페이지가 죽는다.
 4. 썸네일은 홈 카드와 상세 상단 모두 16:10으로 잘린다. 가로형을 쓰고 핵심을 가운데 둔다. 썸네일이 없으면 번호·분류·제목이 적힌 인덱스 카드가 대신 나온다.
 5. `description`은 마크다운이 아니라 **줄바꿈이 유지되는 일반 텍스트**. `category[0]`이 카드의 대표 분류이고 상세에서는 전체가 쉼표로 이어진다. `subtitle`은 카드 캡션과 상세 페이지 meta description에 쓰이니 한 문장으로. `featured`는 아직 화면에 쓰이지 않는다.
-6. **연구의 근거 연결**: `relatedPapers`(papers.json의 slug 배열)와 `relatedPosts`(posts.json의 slug 배열)를 JSON으로 넣는다(admin 폼에는 없지만 저장할 때 보존된다). 프로젝트 상세에 **Publications**·**Writing** 목록으로, 홈 카드에 `4 papers`·`2 posts`로, 논문 상세에는 `Project` 행, 글 상세에는 `Part of` 줄로 거꾸로도 이어진다. 연결의 정본은 프로젝트 쪽 하나다(논문·글에는 아무것도 넣지 않는다). slug 오타는 화면에서 조용히 빠지고 dev·빌드 로그에 `[related]` 경고로만 남는다. 지금 연결: GBD Epidemiology ← GBD 자료를 쓴 논문 4편, Brain MRI Foundation Model ← MRI 글 2편.
+6. **연구의 근거 연결**: `relatedPapers`(papers.json의 slug 배열)와 `relatedPosts`(posts.json의 slug 배열)를 JSON으로 넣는다(admin 폼에는 없지만 저장할 때 보존된다). 프로젝트 상세에 **Publications**·**Writing** 목록으로, 홈 카드에 `4 papers`·`2 posts`로, 논문 상세에는 `Project` 행, 글 상세에는 `Part of` 줄로 거꾸로도 이어진다. 연결의 정본은 프로젝트 쪽 하나다(논문·글에는 아무것도 넣지 않는다). slug 오타는 화면에서 조용히 빠지고 dev·빌드 로그에 `[related]` 경고로만 남는다. 지금 연결: GBD Epidemiology ← GBD 자료를 쓴 논문 5편, Brain MRI Foundation Models & Morphometry(slug `brain-mri-foundation-model`) ← 심사 중 원고 4편과 MRI 글 2편.
 7. `images[]`는 상세 페이지 맨 아래 **Screens 갤러리**로 나온다. 원소는 `{ "src": "/images/projects/<슬러그>/x.png", "caption": "..." }` 꼴이고 `caption`은 선택이다(이미지 아래 12px 회색 글씨). 파일은 `public/images/projects/<슬러그>/`에 넣는다 — admin 업로드(`public/uploads/`)와 달리 손으로 커밋하는 자리다. 본문 폭(672px)에 꽉 차게 나오니 가로형을 쓰고, `next/image`가 알아서 줄여 서빙한다(1280px PNG 800KB → 약 70KB).
 
 ### 2-4. 글(Post) 추가 (`posts.json` + `content/posts/*.md`)
@@ -102,6 +102,10 @@
 - Papers: admin → Papers → `+ New`. `authors`는 한 줄 문자열(예: `Kim M., Lee S.`), `journal`, `year`(숫자), `abstract`(선택), 링크 arXiv/PDF/DOI(선택). 목록에는 제목·국문 병기·`authors — journal, note`가 보이고(본인 이름은 `profile.name`과 정확히 같을 때 굵게), 누르면 `/papers/[slug]`로 간다.
 - 논문의 선택 필드는 JSON으로만 넣는다(admin 폼에 없다): `titleKo`(국문 병기), `status`(`published` 기본 · `in-press` 게재 확정·온라인 전 · `preprint` · `under-review`), `role`(`first` · `co-first` · `contributing` → 배지 First author / Co-first author / Co-author, 앞 둘만 강조. 동등기여 제1저자는 저자 순서가 1번이어도 `co-first`), `note`(권·호·쪽 또는 투고일). 묶음은 In press → Published → Under review → Preprints 순이다. 히어로의 "동료평가 논문"과 머리말의 "제1·공동제1저자"는 **동료평가를 통과한 논문(published + in-press)만** 센다(`lib/papers.ts`의 `isPeerReviewed`). in-press 논문은 DOI가 아직 열리지 않으므로(doi.org 404) 온라인 게재 후 `links.doi`를 넣고 `status`를 `published`로 바꾼다.
 - 논문 첫 면 캡처는 쓰지 않는다(2026-12-15 삭제). 출판사 지면에는 공저자 이메일·전화번호가 찍혀 있다. 근거는 DOI 링크로 둔다.
+- **연구 노트(선택)**: `content/papers/<slug>.md`가 있으면 논문 상세의 Summary 아래에 그대로 나온다(파일 이름이 slug와 같아야 한다). 지금은 심사 중 4편에 있다. 구성은 `# Question`(또는 Problem) → `# Approach` → `# Results` → `# Limits`, 문법은 글과 같은 자체 파서(2-4). 그림은 `public/images/papers/<slug>/`에 두고 한 줄 `![캡션](src)`로 넣는다. 본문 글은 680px 칸이지만 그림은 페이지 폭(최대 912px)으로 넓어지고, 누르면 원본이 새 탭에서 열린다. 그림은 가로 1600px 안팎으로 줄여 넣는다.
+- **그림 규칙**: 참여자 개인의 MRI(와 그로부터 계산한 지도)가 들어간 그림은 올리지 않는다. 구조도에 들어 있으면 그 칸을 회색 자리표시로 바꾸고 캡션에 적는다(ChronoDisMorph 그림 1). 원고 숫자로 새로 그린 결과 그림은 `tools/figures/paper_charts.py`로 다시 만든다(숫자가 바뀌면 이 파일을 고쳐 `python tools/figures/paper_charts.py`).
+- **이중맹검 심사 중인 원고**(지금 2편): 실제 제목·학회명·원고 그림을 올리지 않는다. `title`은 내용을 설명하는 다른 문장, `journal`은 `Conference (double-blind review)`, `note`에 "제목·학회는 심사가 끝난 뒤 공개"를 적고 연구 노트 첫머리에 같은 안내를 둔다. 결과가 나오면 실제 제목·학회로 바꾸고 안내를 지운다. `authors`는 비워 둔다(익명 원고라 저자 목록이 없다).
+- 비공개 국내 코호트는 기관명을 쓰지 않고 "국내 코호트", "국내 기억클리닉 코호트"로 적는다.
 - 논문마다 `slug`가 필요하다(`/papers/[slug]`). admin으로 추가하면 제목에서 영문 소문자·숫자·하이픈만 남겨 만들고, 한글만 있는 제목이면 `paper-<id>`로 대체된다. 한 번 정해진 slug는 이후 저장에서도 유지된다.
 - Awards: `data/awards.json`을 직접 편집한다(admin 탭 없음). `title`(과제명) `titleEn` `event`(대회) `organizer` `year` `prize`(상격) `team` `role` `description` `metrics[]`(`label`·`value`·`note` — 2열 격자 숫자 카드). Awards가 섹션 맨 위에 온다.
 - 이 섹션은 About 타임라인의 `award` 항목과 별개다. 타임라인은 한 줄 CV 요약, 이 섹션이 상세 기록이다.
@@ -145,7 +149,7 @@ app/
   lab/page.tsx           연구 밖의 작업: lab 프로젝트(Tools) + Piece. 푸터 링크로만 들어온다
   projects/[slug]/       프로젝트 상세. 썸네일은 이미지/영상 분기
   posts/[slug]/          아티클. 본문은 fs로 content/posts/*.md 읽음
-  papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl(+ 연결된 Project), 핵심 결과, DOI, 이전/다음
+  papers/[slug]/         논문 상세. 기여·상태 배지, 서지 dl(+ 연결된 Project), 핵심 결과, 연구 노트(content/papers/*.md, 있으면), DOI, 이전/다음
   admin/                 자체 CMS. page.tsx(서버, 쿠키 검증·리다이렉트) → AdminClient(client, ssr:false) → AdminWrapper. login/은 로그인 폼
   api/admin/login|logout 세션 쿠키 발급·삭제 (lib/adminAuth.ts)
   api/save-content/      GET/POST data/{projects,papers,research,pieces}.json (세션 필수. VERCEL: GitHub 커밋 / 로컬: 파일 쓰기)
@@ -163,10 +167,11 @@ components/
 data/        *.json + 래퍼 .ts. export 이름: projects · posts · pieces · papers · awards · researchItems(← research 아님) · profile · timeline
 lib/         sections.ts(섹션 정본, homeProjects·labProjects) papers.ts(논문 라벨·정렬) related.ts(프로젝트↔논문·글 연결) opening.ts(오프닝 에셋·부트 스크립트) site.ts(siteUrl·이미지 판정·hasHangul) utils.ts(cn) adminAuth.ts adminFetch.ts github.ts r2.ts
 types/index.ts   모든 데이터 타입 (Project Post Piece Paper ResearchItem Profile TimelineEntry)
-content/posts/   글 본문 md          public/uploads/  admin 업로드 이미지
-public/images/articles/  글 이미지          public/images/projects/<슬러그>/  프로젝트 화면 캡처(Screens 갤러리)
+content/posts/   글 본문 md          content/papers/  논문 연구 노트 md(선택)          public/uploads/  admin 업로드 이미지
+public/images/articles/  글 이미지          public/images/projects/<슬러그>/  프로젝트 화면 캡처(Screens 갤러리)          public/images/papers/<slug>/  연구 노트 그림
 public/opening/  오프닝 영상(1920·1280 intro/enter mp4)과 정지 화면(first·idle jpg)
 tools/opening/   오프닝을 만드는 Blender 장면 스크립트·인코더·렌더 배치 (3-9)
+tools/figures/   연구 노트의 결과 그림을 원고 숫자로 그리는 스크립트 (2-6)
 ```
 
 이름이 층마다 다르니 그대로 따른다: 홈 섹션 id·앵커는 `publications` `projects` `research` `post` `about` `contact`(Post 단수), `/lab`의 섹션 id는 `tools` `piece`, nav 라벨은 `Publications`인데 섹션 제목은 `Publications & Awards`, admin API `type`은 `projects` `papers` `research` `pieces`.
@@ -239,7 +244,8 @@ npx next typegen && npx tsc --noEmit && npm run lint && npm run build
 - admin에 Profile · Timeline · Post 탭이 없다 → JSON 직접 편집(2-8).
 - 마크다운 파서: 코드 블록·표 미지원.
 - `README.md` 보일러플레이트.
-- 프로젝트 3개(Cardiac Output, GBD, Brain MRI FM)는 썸네일이 없어 인덱스 카드로 나간다.
+- 프로젝트 3개(Cardiac Output, GBD, Brain MRI)는 썸네일이 없어 인덱스 카드로 나간다.
+- 심사 중 원고 4편(CMIG, NeuroImage, 이중맹검 학회 2편)은 결과가 나오면 `status`·제목·학회·DOI를 고친다(2-6). NeuroImage 원고는 저자 목록이 아직 비어 있다.
 - 오프닝은 데스크톱 전용(16:9 영상). 모바일 세로 화면용 렌더는 아직 없다.
 - admin 화면은 예전 밝은 스타일 클래스(`border-black` 등)를 그대로 쓴다. 다크 하나로 바뀐 뒤 대비를 아직 손보지 않았다.
 - `public/uploads/1772027226814-grok_2.jpg`는 어디에서도 참조되지 않는 고아 파일.

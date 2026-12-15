@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -7,6 +9,13 @@ import { ROLE_LABEL, STATUS_LABEL, VENUE_LABEL } from '@/lib/papers'
 import { projectOfPaper } from '@/lib/related'
 import PageTransition from '@/components/PageTransition'
 import Authors from '@/components/Authors'
+import MarkdownArticle from '@/components/MarkdownArticle'
+
+/** Optional long-form note per paper: content/papers/<slug>.md (question, approach, results, figures). */
+function getPaperNote(slug: string) {
+  const filePath = path.join(process.cwd(), 'content', 'papers', `${slug}.md`)
+  return fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf-8') : null
+}
 
 export function generateStaticParams() {
   return papers.map((p) => ({ slug: p.slug }))
@@ -39,6 +48,7 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
   const status = paper.status ?? 'published'
   const lead = paper.role === 'first' || paper.role === 'co-first'
   const project = projectOfPaper(paper.slug)
+  const note = getPaperNote(paper.slug)
 
   return (
     <PageTransition>
@@ -108,6 +118,12 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
               {status === 'under-review' ? 'Summary' : 'Key findings'}
             </h2>
             <p className="mt-3 text-[15px] leading-7">{paper.abstract}</p>
+          </section>
+        )}
+
+        {note && (
+          <section className="paper-note" aria-label="Research note">
+            <MarkdownArticle content={note} zoomImages />
           </section>
         )}
 

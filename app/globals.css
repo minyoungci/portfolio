@@ -1121,6 +1121,13 @@ html[data-opening="on"] .hero-reveal { opacity: 0; transform: translateY(14px); 
 }
 .profile-page h1 { margin-inline: auto; }
 .paper-page h1 { max-width: none; font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.18; }
+/* Paper research note: text keeps the 680px reading column, figures use the page's full width. */
+.detail-page > section.paper-note { max-width: none; margin-top: 1rem; }
+.paper-note .article-body > * { max-width: 680px; margin-inline: auto; }
+.paper-note .article-body > figure { max-width: none; }
+.paper-note .article-body > h2:first-child { margin-top: 3rem; }
+.figure-zoom { display: block; cursor: zoom-in; border-radius: 10px; }
+.figure-zoom:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
 /* Article typography (posts). */
 .article-body {
